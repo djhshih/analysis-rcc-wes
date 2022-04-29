@@ -1,0 +1,141 @@
+sample_id	patient_id	center	specimen_type	specimen_material	sample_type	submission	project_id	normal_id
+EMR_1_BM	EMR_1	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_10_BM	EMR_10	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_2_BM	EMR_2	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_3_BM	EMR_3	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_3_KT	EMR_3	EMR	tissue	FFPE	primary	S1	HC267	
+EMR_4_BM	EMR_4	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_5_BM	EMR_5	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_6_BM	EMR_6	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_7_BM	EMR_7	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_8_BM	EMR_8	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_9_BM	EMR_9	EMR	tissue	FFPE	brain met	S1	HC267	
+EMR_9_KT	EMR_9	EMR	tissue	FFPE	primary	S1	HC267	
+MDA_12_BM	MDA_12	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_12_KT	MDA_12	MDA	tissue	FFPE	primary	S1	HC267	
+MDA_18_BM	MDA_18	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_33_BM	MDA_33	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_33_KT	MDA_33	MDA	tissue	FFPE	primary	S1	HC267	
+MDA_34_KT	MDA_34	MDA	tissue	FFPE	primary	S1	HC267	
+MDA_40_BM	MDA_40	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_40_ECM	MDA_40	MDA	tissue	FFPE	extracranial met	S1	HC267	
+MDA_44_BM	MDA_44	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_44_KT	MDA_44	MDA	tissue	FFPE	primary	S1	HC267	
+MDA_56_BM	MDA_56	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_59_BM	MDA_59	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_63_BM	MDA_63	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_63_KT	MDA_63	MDA	tissue	FFPE	primary	S1	HC267	
+MDA_66_BM	MDA_66	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_7_BM	MDA_7	MDA	tissue	FFPE	brain met	S1	HC267	
+MDA_13_BMF	MDA_13	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_15_BMF	MDA_15	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_15_ECMF	MDA_15	MDA	tissue	frozen	extracranial met	S2	HC268	
+MDA_16_BMF_1	MDA_16	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_2_BMF	MDA_2	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_2_ECMF	MDA_2	MDA	tissue	frozen	extracranial met	S2	HC268	
+MDA_21_BMF	MDA_21	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_21_ECMF	MDA_21	MDA	tissue	frozen	extracranial met	S2	HC268	
+MDA_21_KTF	MDA_21	MDA	tissue	frozen	primary	S2	HC268	
+MDA_24_BMF	MDA_24	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_24_KTF	MDA_24	MDA	tissue	frozen	primary	S2	HC268	
+MDA_25_BMF	MDA_25	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_26_BMF	MDA_26	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_26_KTF	MDA_26	MDA	tissue	frozen	primary	S2	HC268	
+MDA_27_BMF	MDA_27	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_34_BMF	MDA_34	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_35_BMF	MDA_35	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_35_KTF	MDA_35	MDA	tissue	frozen	primary	S2	HC268	
+MDA_36_BMF	MDA_36	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_4_BMF	MDA_4	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_4_ECMF	MDA_4	MDA	tissue	frozen	extracranial met	S2	HC268	
+MDA_4_KTF	MDA_4	MDA	tissue	frozen	primary	S2	HC268	
+MDA_41_BMF	MDA_41	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_41_KTF	MDA_41	MDA	tissue	frozen	primary	S2	HC268	
+MDA_42_BMF	MDA_42	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_43_BMF	MDA_43	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_43_KTF	MDA_43	MDA	tissue	frozen	primary	S2	HC268	
+MDA_48_BMF	MDA_48	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_48_ECMF	MDA_48	MDA	tissue	frozen	extracranial met	S2	HC268	
+MDA_49_BMF	MDA_49	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_5_BMF	MDA_5	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_5_KTF	MDA_5	MDA	tissue	frozen	primary	S2	HC268	
+MDA_52_BMF	MDA_52	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_52_KNF	MDA_52	MDA	tissue	frozen	normal	S2	HC268	
+MDA_52_KTF	MDA_52	MDA	tissue	frozen	primary	S2	HC268	
+MDA_57_BMF	MDA_57	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_58_BMF	MDA_58	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_58_ECMF	MDA_58	MDA	tissue	frozen	extracranial met	S2	HC268	
+MDA_59_ECMF	MDA_59	MDA	tissue	frozen	extracranial met	S2	HC268	
+MDA_65_BMF	MDA_65	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_65_KTF	MDA_65	MDA	tissue	frozen	primary	S2	HC268	
+MDA_7_KTF	MDA_7	MDA	tissue	frozen	primary	S2	HC268	
+MDA_71_BMF	MDA_71	MDA	tissue	frozen	brain met	S2	HC268	
+MDA_2_ECMN	MDA_2	MDA	tissue	FFPE	normal	S3	HC270	
+MDA_33_KN	MDA_33	MDA	tissue	FFPE	normal	S3	HC270	
+MDA_44_KN	MDA_44	MDA	tissue	FFPE	normal	S3	HC270	
+MDA_63_KN	MDA_63	MDA	tissue	FFPE	normal	S3	HC270	
+MDA_15_ECMNF	MDA_15	MDA	tissue	frozen	normal	S4	HC270	
+MDA_16_PB	MDA_16	MDA	blood	frozen	normal	S4	HC270	
+MDA_21_ECMNF	MDA_21	MDA	tissue	frozen	normal	S4	HC270	
+MDA_24_KNF	MDA_24	MDA	tissue	frozen	normal	S4	HC270	
+MDA_26_KNF	MDA_26	MDA	tissue	frozen	normal	S4	HC270	
+MDA_34_KNF	MDA_34	MDA	tissue	frozen	normal	S4	HC270	
+MDA_35_KNF	MDA_35	MDA	tissue	frozen	normal	S4	HC270	
+MDA_4_ECMNF	MDA_4	MDA	tissue	frozen	normal	S4	HC270	
+MDA_41_KNF	MDA_41	MDA	tissue	frozen	normal	S4	HC270	
+MDA_43_KNF	MDA_43	MDA	tissue	frozen	normal	S4	HC270	
+MDA_48_ECMNF	MDA_48	MDA	tissue	frozen	normal	S4	HC270	
+MDA_5_KNF	MDA_5	MDA	tissue	frozen	normal	S4	HC270	
+MDA_58_ECMNF	MDA_58	MDA	tissue	frozen	normal	S4	HC270	
+MDA_65_KNF	MDA_65	MDA	tissue	frozen	normal	S4	HC270	
+MDA_66_PB	MDA_66	MDA	blood	frozen	normal	S4	HC270	
+MDA_7_KNF	MDA_7	MDA	tissue	frozen	normal	S4	HC270	
+MDA_71_PB	MDA_71	MDA	blood	frozen	normal	S4	HC270	
+HCTP_10_BM	HCTP_10	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_11_BM	HCTP_11	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_12_BM	HCTP_12	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_13_BM	HCTP_13	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_14_BM	HCTP_14	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_15_BM	HCTP_15	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_16_BM	HCTP_16	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_16_KN	HCTP_16	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_16_KT	HCTP_16	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_17_BM	HCTP_17	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_17_KT	HCTP_17	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_18_BM	HCTP_18	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_18_KN	HCTP_18	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_18_KT	HCTP_18	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_19_BM	HCTP_19	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_1_BM	HCTP_1	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_1_KN	HCTP_1	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_1_KT	HCTP_1	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_20_BM	HCTP_20	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_21_BM	HCTP_21	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_22_BM	HCTP_22	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_23_BM	HCTP_23	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_24_BM	HCTP_24	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_25_BM	HCTP_25	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_25_KN	HCTP_25	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_25_KT	HCTP_25	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_26_BM	HCTP_26	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_26_KN	HCTP_26	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_26_KT	HCTP_26	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_27_BM	HCTP_27	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_27_KN	HCTP_27	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_27_KT	HCTP_27	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_28_BM	HCTP_28	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_28_BN	HCTP_28	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_2_BM	HCTP_2	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_2_KN	HCTP_2	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_2_KT	HCTP_2	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_3_BM	HCTP_3	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_3_KN	HCTP_3	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_3_KT	HCTP_3	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_4_BM	HCTP_4	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_5_BM	HCTP_5	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_6_BM	HCTP_6	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_7_BM	HCTP_7	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_8_BM	HCTP_8	HCTP	tissue	FFPE	brain met	S5	HC292	
+HCTP_8_KN	HCTP_8	HCTP	tissue	FFPE	normal	S5	HC292	
+HCTP_8_KT	HCTP_8	HCTP	tissue	FFPE	primary	S5	HC292	
+HCTP_9_BM	HCTP_9	HCTP	tissue	FFPE	brain met	S5	HC292	
