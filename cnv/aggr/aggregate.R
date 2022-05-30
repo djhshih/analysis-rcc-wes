@@ -2,7 +2,7 @@ library(io)
 library(copynumber)
 library(cngpld)
 
-out.fn <- filename("rcc-wes");
+#out.fn <- filename("rcc-wes");
 
 qc <- qread("../summary.tsv");
 pheno <- qread("../../annot/rcc-wes_sample-info_stage0.tsv");
@@ -57,10 +57,11 @@ seg <- seg[seg$chrom != "X", ];
 
 samples.use <- intersect(qc$sample_id[qc$cn_qc == "pass"], pheno$sample_id[pheno$sample_type != "normal"]);
 
-sample.nums <- as.integer(gsub("[^0-9]+([0-9]+)[^0-9]+", "\\1", samples.use));
-samples.use <- samples.use[order(sample.nums, samples.use)];
-fn.tag <- NULL;
+#sample.nums <- as.integer(gsub("[^0-9]+([0-9]+)[^0-9]+", "\\1", samples.use));
+#samples.use <- samples.use[order(sample.nums, samples.use)];
+samples.use <- sort(samples.use);
 
+fn.tag <- NULL;
 if (sort.by == "sample_type") {
 	pheno2 <- pheno[match(samples.use, pheno$sample_id), ];
 	samples.use <- samples.use[order(pheno2$sample_type)];
@@ -80,7 +81,7 @@ qdraw(
 			sample.cex = 0.3
 		);
 	},
-	width = 8, height = 5,
+	width = 8, height = 8,
 	file = insert(out.fn, tag=c("cr", fn.tag), ext="pdf"),
 	device = pdf
 )
@@ -95,7 +96,7 @@ qdraw(
 			sample.cex = 0.3
 		)
 	},
-	width = 8, height = 5,
+	width = 8, height = 8,
 	file = insert(out.fn, tag=c("cna", fn.tag), ext="pdf"),
 	device = pdf
 )
