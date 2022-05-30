@@ -91,51 +91,51 @@ MDA_71_PB	pass	normal
 MDA_7_BM	pass	modest purity
 MDA_7_KNF	pass	normal
 MDA_7_KTF	pass	modest purity
-HCTP_10_BM	pass	
-HCTP_11_BM	pass	
-HCTP_12_BM	pass	
-HCTP_13_BM	pass	
-HCTP_14_BM	pass	
-HCTP_15_BM	pass	
-HCTP_16_BM	pass	
-HCTP_16_KN	pass	
-HCTP_16_KT	pass	
-HCTP_17_BM	pass	
-HCTP_17_KT	pass	
-HCTP_18_BM	pass	
-HCTP_18_KN	pass	
-HCTP_18_KT	pass	
-HCTP_19_BM	pass	
-HCTP_1_BM	pass	
-HCTP_1_KN	pass	
-HCTP_1_KT	pass	
-HCTP_20_BM	pass	
-HCTP_21_BM	pass	
-HCTP_22_BM	pass	
-HCTP_23_BM	pass	
-HCTP_24_BM	pass	
-HCTP_25_BM	pass	
-HCTP_25_KN	pass	
-HCTP_25_KT	pass	
-HCTP_26_BM	pass	
-HCTP_26_KN	pass	
-HCTP_26_KT	pass	
-HCTP_27_BM	pass	
-HCTP_27_KN	pass	
-HCTP_27_KT	pass	
-HCTP_28_BM	pass	
-HCTP_28_BN	pass	
-HCTP_2_BM	pass	
-HCTP_2_KN	pass	
-HCTP_2_KT	pass	
-HCTP_3_BM	pass	
-HCTP_3_KN	pass	
-HCTP_3_KT	pass	
-HCTP_4_BM	pass	
-HCTP_5_BM	pass	
-HCTP_6_BM	pass	
-HCTP_7_BM	pass	
-HCTP_8_BM	pass	
-HCTP_8_KN	pass	
-HCTP_8_KT	pass	
-HCTP_9_BM	pass	
+HCTP_10_BM	pass	modest purity; strange BAF
+HCTP_11_BM	pass	modest purity
+HCTP_12_BM	fail	very noisy
+HCTP_13_BM	pass	modest purity; strange BAF
+HCTP_14_BM	pass	low purity; strange BAF
+HCTP_15_BM	pass	low purity
+HCTP_16_BM	pass	low purity
+HCTP_16_KN	pass	normal
+HCTP_16_KT	pass	very low purity
+HCTP_17_BM	pass	modest purity
+HCTP_17_KT	pass	low purity
+HCTP_18_BM	pass	modest purity; strange BAF
+HCTP_18_KN	pass	normal
+HCTP_18_KT	pass	modest purity; triploid?
+HCTP_19_BM	pass	modest purity
+HCTP_1_BM	pass	noisy; modest purity; strange BAF
+HCTP_1_KN	pass	normal
+HCTP_1_KT	pass	low purity
+HCTP_20_BM	fail	very low purity; strange BAF
+HCTP_21_BM	pass	low purity
+HCTP_22_BM	pass	low purity; triploid?
+HCTP_23_BM	pass	low purity
+HCTP_24_BM	pass	low purity
+HCTP_25_BM	fail	modest purity; triploid?
+HCTP_25_KN	fail	normal, but many BAF events; tumour-in-normal contamination?
+HCTP_25_KT	fail	BAF looks like normal; tumour-in-normal contamination?
+HCTP_26_BM	fail	very low purity
+HCTP_26_KN	fail	tumour-in-normal contamination
+HCTP_26_KT	pass	very low purity
+HCTP_27_BM	pass	modest purity
+HCTP_27_KN	pass	normal
+HCTP_27_KT	pass	very low purity
+HCTP_28_BM	pass	modest purity
+HCTP_28_BN	pass	normal
+HCTP_2_BM	pass	modest purity
+HCTP_2_KN	pass	normal
+HCTP_2_KT	pass	very low purity
+HCTP_3_BM	pass	very low purity
+HCTP_3_KN	pass	normal
+HCTP_3_KT	pass	very low purity
+HCTP_4_BM	pass	very low purity
+HCTP_5_BM	fail	noisy
+HCTP_6_BM	pass	low purity
+HCTP_7_BM	pass	modest purity
+HCTP_8_BM	fail	very low purity
+HCTP_8_KN	pass	normal
+HCTP_8_KT	pass	low purity
+HCTP_9_BM	pass	modest purity
