@@ -2,12 +2,12 @@ library(io)
 library(copynumber)
 library(cngpld)
 
-#out.fn <- filename("rcc-wes");
+out.fn <- filename("rcc-wes");
 
 qc <- qread("../summary.tsv");
 pheno <- qread("../../annot/rcc-wes_sample-info_stage0.tsv");
-#sort.by <- "";
-sort.by <- "sample_type";
+sort.by <- "";
+#sort.by <- "sample_type";
 
 fnames <- list_files("../model", pattern=".*\\.modelFinal\\.seg", full.names=TRUE);
 samples <- gsub(".*/([^.]+)\\..*", "\\1", fnames);
@@ -100,4 +100,6 @@ qdraw(
 	file = insert(out.fn, tag=c("cna", fn.tag), ext="pdf"),
 	device = pdf
 )
+
+qwrite(seg[, ! colnames(seg) %in% "arm"], insert(out.fn, tag=c("cr", "qc"), ext="seg"));
 
