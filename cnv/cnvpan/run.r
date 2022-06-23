@@ -14,6 +14,8 @@ library(RSQLite)
 library(dplyr)
 library(cnvpan)
 
+load_all("~/projects/r/cnvpan")
+
 cytoband <- qread("data/ucsc/hg38/cytoBand.rds");
 genesDb.fname <- "data/ucsc/hg38/refGene.db";
 
@@ -84,23 +86,102 @@ options(filenamer.timestamp=0);
 
 
 partitions <- colnames(pheno)[-1];
+partition <- partitions[1];
 
-for (partition in partitions) {
+# identitfy significant CNAs within each group
 
-	message(partition);
+path <- file.path(sub("_", "", partition));
 
-	path <- file.path(sub("_", "", partition));
+groups <- pheno %>%
+	select(sample_id, group=starts_with(partition));
 
-	groups <- pheno %>%
-		select(sample_id, group=starts_with(partition));
+#groups$group <- with(groups, TODO);
 
-	#groups$group <- with(groups, TODO);
+cl <- factor(groups$group[match(colnames(X), groups$sample_id)]);
 
-	cl <- factor(groups$group[match(colnames(X), groups$sample_id)]);
+output.fname <- filename(path=path, output.fstem);
+freq.stats <- cnvpan:::run_pipeline(X, cl, output.fname, chroms, wchroms, chrom.ngenes);
 
-	output.fname <- filename(path=path, output.fstem);
-	cnvpan:::run_pipeline(X, cl, output.fname, chroms, wchroms, chrom.ngenes);
+graphics.off();
 
-	graphics.off();
+# compare frequency of events across groups
 
-}
+# get events that are significant within at least one cohort
+sig.eventss <- lapply(freq.stats,
+	function(stats) {
+		d <- stats$summary;
+		list(
+			loss = as.character(d$chrom[d$status == "Loss"]),
+			gain = as.character(d$chrom[d$status == "Gain"])
+		)
+	}
+);
+
+cn.types <- list(loss = -1, gain = 1);
+
+sig.events <- lapply(names(cn.types),
+	function(event) {
+		Reduce(union, lapply(sig.eventss, function(x) x[[event]]))
+	}
+);
+names(sig.events) <- names(cn.types);
+
+
+groups <- levels(cl);
+names(groups) <- groups;
+counts <- lapply(cn.types,
+	function (typev) {
+		lapply(groups, function(group) apply(extreme(X[chroms, cl == group], typev), 1, sum));
+	}
+);
+
+contrast <- c(RCC_BM=1, TCGA_RCC_P=-1, MSK_RCC_P=-1);
+contrast <- contrast[groups];
+
+enrich.dfs <- lapply(names(cn.types),
+	function(event) {
+
+		counts.ref <- rowSums(data.frame(counts[[event]][contrast < 0]));
+		counts.test <- rowSums(data.frame(counts[[event]][contrast > 0]));
+
+		regions <- names(counts.test);
+
+		enrich.res <- lapply(regions,
+			function(region) {
+				ct <- matrix(
+					c(
+						sum(counts.ref[names(counts.ref) != region]),
+						sum(counts.test[names(counts.test) != region]),
+						sum(counts.ref[names(counts.ref) == region]),
+						sum(counts.test[names(counts.test) == region])
+					),
+					nrow=2
+				);
+				fisher.test(ct, alternative="greater")
+			}
+		);
+
+		enrich.or <- unlist(lapply(enrich.res, function(h) h$estimate));
+		enrich.p <- unlist(lapply(enrich.res, function(h) h$p.value));
+		enrich.q <- rep(NA, length(enrich.p));
+		idx <- regions %in% sig.events[[event]];
+		enrich.q[idx] <- p.adjust(enrich.p[idx], method="BH");
+
+		enrich.df <- data.frame(
+			region = regions,
+			event = event,
+			odds_ratio = enrich.or,
+			p = enrich.p,
+			q = enrich.q
+		)
+
+		enrich.df
+	}
+);
+
+enrich.df <- Reduce(rbind, enrich.dfs);
+
+enrich.df[which(enrich.df$q < 0.10), ]
+
+qwrite(enrich.df, tag(output.fname, tag="diff", ext="csv"));
+
