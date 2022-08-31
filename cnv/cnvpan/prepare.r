@@ -27,19 +27,19 @@ cytoband <- qread("data/ucsc/hg38/cytoBand.rds");
 input.fname <- "../aggr/rcc-wes_cr_qc.seg";
 output.fstem <- "rcc-wes";
 
-#cytoband <- qread("data/ucsc/hg19/cytoBand.rds");
-#input.fname <- "~/projects/r/cngpld/demo/tcga-kirc.seg";
-#output.fstem <- "tcga-kirc";
+# cytoband <- qread("data/ucsc/hg19/cytoBand.rds");
+# input.fname <- "~/projects/r/cngpld/demo/tcga-kirc.seg";
+# output.fstem <- "tcga-kirc";
 
-#cytoband <- qread("data/ucsc/hg19/cytoBand.rds");
-#input.fname <- "msk/msk-impact-2017_rcc_prim.seg";
-#output.fstem <- "msk-impact-2017-rcc-prim";
+# cytoband <- qread("data/ucsc/hg19/cytoBand.rds");
+# input.fname <- "msk/msk-impact-2017_rcc_prim.seg";
+# output.fstem <- "msk-impact-2017-rcc-prim";
 
 state.cut <- 0.2;
 #state.cut <- 0.15;
 #state.cut <- 0.1;
 
-raemove.chry <- TRUE;
+remove.chry <- TRUE;
 remove.chrx <- TRUE;
 remove.chrm <- TRUE;
 
@@ -146,6 +146,6 @@ freq.losses <- get.frequency(mat.cna, -1);
 # OUTPUT
 # 
 
-qwrite(mat, filename(output.fstem, tag="state", ext="rda"));
+qwrite(mat, filename(output.fstem, tag="state", ext="rds"));
 qwrite(mat.cna, filename(output.fstem, tag="cna", ext="mtx"));
 
