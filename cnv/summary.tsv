@@ -64,7 +64,7 @@ MDA_49_BMF	pass	modest purity
 MDA_4_BMF	pass	high purity
 MDA_4_ECMF	pass	low purity
 MDA_4_ECMNF	pass	normal, some artifacts
-MDA_4_KTF	pass	normal, some artifacts
+MDA_4_KTF	fail	very low purity, some artifacts
 MDA_52_BMF	fail	zero purity
 MDA_52_KNF	pass	normal
 MDA_52_KTF	pass	modest purity
