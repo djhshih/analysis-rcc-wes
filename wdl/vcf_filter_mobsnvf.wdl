@@ -87,14 +87,15 @@ task snv_fdr_filter {
 
 task vcf_to_header {
 	File vcf
+	String sample_id
 
 	command <<<
 		# extract header lines but remove all columns after INFO
-		grep '^#' ${vcf} | sed 's/INFO\t.*/INFO/' > ${vcf}.header
+		grep '^#' ${vcf} | sed 's/INFO\t.*/INFO/' > ${sample_id}.vcf.header
 	>>>
 
 	output {
-		File header = "${vcf}.header" 
+		File header = "${sample_id}.vcf.header" 
 	}
 }
 
@@ -219,7 +220,8 @@ workflow vcf_filter_mobsnvf {
 
 	call vcf_to_header {
 		input:
-			vcf = vcf
+			vcf = vcf,
+			sample_id = sample_id
 	}
 
 	call snv_to_vcf {
