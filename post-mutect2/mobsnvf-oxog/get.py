@@ -11,7 +11,7 @@ outdir = '.'
 
 # dict mapping from uuid to sample_id
 sids_d = {}
-with open('../../submit/vcf_filter_mobsnvf/uuids.tsv') as csvfile:
+with open('../../submit/vcf_filter_mobsnvf_oxog/uuids.tsv') as csvfile:
     reader = csv.reader(csvfile, delimiter='\t')
     # skip header row
     next(reader)
