@@ -48,7 +48,6 @@ ref_fpath = os.path.abspath(os.path.join(ref_root, ref_fname))
 # base wdl input
 base = {
         'vcf_filter_mobsnvf.damage_type': 'oxog',
-        'vcf_filter_mobsnvf.vcf_header': vcf_fpath + '/' + 'vcf-header',
         'vcf_filter_mobsnvf.snv_fdr_filter.rscript': wdl_fpath + '/' + 'fdr-failed.R',
         'vcf_filter_mobsnvf.bam_phi_estimation.ref': ref_fpath + '.fasta',
 }
