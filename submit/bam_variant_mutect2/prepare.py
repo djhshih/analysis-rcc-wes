@@ -56,13 +56,19 @@ for i in pheno.index:
     sample_type = pheno['sample_type'][i]
     if sample_type == 'normal':
         continue
+
     bam = pheno['bam_file'][i]
     bai = bam.replace('.bam', '.bai')
     normal = pheno['normal_id'][i]
+
+    print(i)
     if type(normal) != str:
+        print("Skipped: no matched normal")        
         continue
+
     normal_bam = pheno['bam_file'][normal]
     normal_bai = normal_bam.replace('.bam', '.bai')
+
     # write wdl input json file for each sample
     out = base.copy()
     out['bam_variant_mutect2.tumor_bam'] = bam
