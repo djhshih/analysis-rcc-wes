@@ -51,7 +51,6 @@ for sample_id in sample_pd['sample_id']:
         mutation_counts['n_removed'] = mutation_counts['n_removed'].fillna(0).astype('int')
         vcf_mutation_counts.append(mutation_counts)
 
-print(vcf_mutation_counts)
         
 mutation_summary_df = pd.concat(vcf_mutation_counts)
 mutation_summary_df.insert(1, 'mut_type', mutation_summary_df.index)
