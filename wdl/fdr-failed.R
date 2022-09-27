@@ -2,11 +2,11 @@
 # Identify entries that fail adaptive FDR threshold
 
 # from https://github.com/djhshih/analysis-tcga-ffpe/blob/master/gdc/vcf-ffpe-snvf/analyze.R
-adaptive_fdr_cut <- function(q) {
+adaptive_fdr_cut <- function(q, fp.cut) {
 	n <- length(q);
 	# adaptive threshold chosen to expect less than one false positive
 	idx <- order(q);
-	under <- which((1:n) * q[idx] < 0.5);
+	under <- which((1:n) * q[idx] < fp.cut);
 	if (length(under) > 0) {
 		top <- under[length(under)];
 		pred <- logical(n);
@@ -27,6 +27,7 @@ p <- arg_parser("Select variants based on adaptive FDR")
 
 p <- add_argument(p, "snvf", help="input SNV file")
 p <- add_argument(p, "--out", help="output file name")
+p <- add_argument(p, "--fp-cut", help="expected false positive threshold", default=0.5)
 
 argv <- parse_args(p)
 
@@ -49,7 +50,7 @@ x$FOBP[x$FOBP == 0] <- .Machine$double.eps
 x$q <- p.adjust(x$FOBP, "BH")
 
 # Use adaptive FDR to identify called SNVs
-pass <- adaptive_fdr_cut(x$q)
+pass <- adaptive_fdr_cut(x$q, argv$fp_cut)
 
 # identify all the failed SNVs in the SNV file
 x.failed <- x[!pass, ]

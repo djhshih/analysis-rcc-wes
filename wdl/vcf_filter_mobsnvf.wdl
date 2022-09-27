@@ -67,12 +67,13 @@ task snv_fdr_filter {
 	File snv
 	File rscript
 	String sample_id
+	Float fp_cut
 	
 	Int? memory_gb = 2
 	Int? cpu = 1
 
 	command <<<
-		Rscript ${rscript} ${snv} -o ${sample_id}_failed.snv
+		Rscript ${rscript} ${snv} -o ${sample_id}_failed.snv --fp-cut ${fp_cut}
 	>>>
 
 	output {
@@ -133,6 +134,7 @@ task vcf_mask_variants {
 	File mask_vcf
 	File mask_vcf_index
 	String sample_id
+	String? mask_name = "artifact"
 
 	Int? memory_gb = 2
 	Int? cpu = 1
@@ -140,9 +142,9 @@ task vcf_mask_variants {
 	command <<<
 		gatk VariantFiltration \
 		-V ${vcf} \
-		--invalidate-previous-filters true \
+		--invalidate-previous-filters false \
 		--mask ${mask_vcf} \
-		--mask-name "artifact" \
+		--mask-name ${mask_name} \
 		-O ${sample_id}_masked.vcf
 	>>>
 	
@@ -161,7 +163,7 @@ task vcf_mask_variants {
 
 task vcf_select_variants {
 	File vcf
-	File vcf_index
+	File vcf_index    # implicitly required
 	String sample_id
 
 	Int? memory_gb = 2
@@ -235,6 +237,7 @@ workflow vcf_filter_mobsnvf {
 		input:
 			sample_id = sample_id,
 			vcf = vcf,
+			mask_name = damage_type,
 			mask_vcf = snv_to_vcf.vcf,
 			mask_vcf_index = snv_to_vcf.vcf_idx
 	}

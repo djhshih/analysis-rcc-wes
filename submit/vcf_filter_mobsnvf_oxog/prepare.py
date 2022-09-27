@@ -12,7 +12,7 @@ import pandas as pd
 
 root = '../..'
 
-vcf_root = os.path.join(root, 'mutect2')
+vcf_root = os.path.join(root, 'post-mutect2', 'rm-filtered')
 bam_root = os.path.join(root, 'bam')
 ref_root = os.path.join(root, 'ref')
 wdl_root = os.path.join(root, 'wdl')
@@ -35,7 +35,7 @@ for sample_id in sample_pd['sample_id']:
                 'sample_id': sample_id,
                 'bam': sample_id + '.bam',
                 'bai': sample_id + '.bai',
-                'vcf': sample_id + '-filtered.vcf',
+                'vcf': sample_id + '_selected.vcf',
                 'snv': sample_id + '.snv'
             }
         )
@@ -49,6 +49,7 @@ ref_fpath = os.path.abspath(os.path.join(ref_root, ref_fname))
 base = {
         'vcf_filter_mobsnvf.damage_type': 'oxog',
         'vcf_filter_mobsnvf.snv_fdr_filter.rscript': wdl_fpath + '/' + 'fdr-failed.R',
+        'vcf_filter_mobsnvf.snv_fdr_filter.fp_cut': 0.5,
         'vcf_filter_mobsnvf.bam_phi_estimation.ref': ref_fpath + '.fasta',
 }
 
@@ -56,7 +57,7 @@ base = {
 for x in samples:
     out = base.copy()
     out['vcf_filter_mobsnvf.sample_id'] = x['sample_id']
-    out['vcf_filter_mobsnvf.vcf'] =  os.path.join(vcf_fpath, x['vcf'])
+    out['vcf_filter_mobsnvf.vcf'] =  os.path.join(vcf_fpath, x['sample_id'], x['vcf'])
     out['vcf_filter_mobsnvf.bam'] = os.path.join(bam_fpath, x['bam'])
     out['vcf_filter_mobsnvf.bai'] =  os.path.join(bam_fpath, x['bai'])
     out_path = os.path.join(out_dir, x['sample_id'] + '.inputs')
