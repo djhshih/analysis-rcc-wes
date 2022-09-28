@@ -1,1 +1,0 @@
-../mobsnvf-ffpe/count.sh

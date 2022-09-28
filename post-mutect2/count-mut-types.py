@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 
+import argparse
+
+p = argparse.ArgumentParser('Count mutations')
+p.add_argument('target', help='input directory')
+
+argv = p.parse_args()
+
+
 import io
 import os
 import pandas as pd
@@ -14,10 +22,11 @@ def read_vcf(path):
                 sep='\t'
         ).rename(columns={'#CHROM': 'CHROM'})
 
-before_indir = '.'
-after_indir = '.'
-infname = '../../annot/rcc-wes_sample-info_stage0.tsv'
-outdir = './'
+infname = '../annot/rcc-wes_sample-info_stage0.tsv'
+
+before_indir = argv.target
+after_indir = argv.target
+outdir = argv.target
 
 sample_pd = pd.read_csv(infname, sep='\t')
 
@@ -38,7 +47,7 @@ for sample_id in sample_pd['sample_id']:
         vcf_kept_df['mut_type'] = vcf_kept_df[['REF', 'ALT']].agg('>'.join, axis=1)
         vcf_kept_bymut = vcf_kept_df.groupby(['mut_type'])[vcf_kept_df.columns[0]].agg(['count'])
 
-        vcf_removed_path = os.path.join(after_indir, sample_id, sample_id + '.vcf')
+        vcf_removed_path = os.path.join(after_indir, sample_id, sample_id + '_removed.vcf')
         vcf_removed_df = read_vcf(vcf_removed_path)
         # only keep the mutation type
         vcf_removed_df = vcf_removed_df[['REF', 'ALT']]
