@@ -12,7 +12,7 @@ import pandas as pd
 
 root = '../..'
 
-vcf_root = os.path.join(root, 'post-mutect2/mobsnvf-oxog2')
+vcf_root = os.path.join(root, 'post-mutect2/mobsnvf-oxog')
 bam_root = os.path.join(root, 'bam')
 ref_root = os.path.join(root, 'ref')
 wdl_root = os.path.join(root, 'wdl')
@@ -48,7 +48,7 @@ ref_fpath = os.path.abspath(os.path.join(ref_root, ref_fname))
 base = {
         'vcf_filter_mobsnvf.damage_type': 'ffpe',
         'vcf_filter_mobsnvf.snv_fdr_filter.rscript': wdl_fpath + '/' + 'fdr-failed.R',
-        'vcf_filter_mobsnvf.snv_fdr_filter.fp_cut': 5e-15,
+        'vcf_filter_mobsnvf.snv_fdr_filter.fp_cut': 5e-12,
         'vcf_filter_mobsnvf.bam_phi_estimation.ref': ref_fpath + '.fasta',
 }
 
