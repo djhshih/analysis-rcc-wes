@@ -63,5 +63,5 @@ for sample_id in sample_pd['sample_id']:
         
 mutation_summary_df = pd.concat(vcf_mutation_counts)
 mutation_summary_df.insert(1, 'mut_type', mutation_summary_df.index)
-mutation_summary_df.to_csv(outdir + 'counts_mut-types.tsv', sep='\t', index=False)
+mutation_summary_df.to_csv(os.path.join(outdir, 'counts_mut-types.tsv'), sep='\t', index=False)
 
