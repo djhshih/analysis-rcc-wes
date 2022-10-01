@@ -2,7 +2,10 @@ library(io)
 library(ggplot2)
 library(ggsci)
 
+options(plot.device=NULL);
+
 d <- qread("counts_mut-types.tsv");
+
 
 unstranded_mut <- function(x) {
 	ifelse(x == "A>C", "T>G",

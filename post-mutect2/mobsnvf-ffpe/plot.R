@@ -8,9 +8,13 @@ pheno <- qread("../../annot/rcc-wes_sample-info_stage0.tsv");
 fobp.d <- qread("fobp.rds");
 fob.fdr.d <- qread("fob_fdr.rds");
 
+options(plot.device = NULL);
+
 d <- left_join(fobp.d, select(pheno, sample_id, center, specimen_material, sample_type), by="sample_id");
 
 fob.fdr.d <- left_join(fob.fdr.d, select(pheno, sample_id, center, specimen_material, sample_type), by="sample_id");
+
+if (FALSE) {
 
 ggplot(d, aes(x=log(fobp), fill=specimen_material)) +
 	theme_classic() + scale_fill_npg() +
@@ -31,6 +35,8 @@ ggplot(d, aes(x=sample_id, y=log(fobp), colour=specimen_material)) +
 	theme_classic() + scale_colour_npg() +
 	geom_jitter(, alpha=0.1) +
 	theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1))
+
+}
 
 qdraw(
 	ggplot(d, aes(x=sample_id)) +
