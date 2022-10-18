@@ -23,4 +23,4 @@ gatk Funcotator \
 	--output-file-format MAF \
 	--output $outfname
 
-sed -i '/^#/d;s/__UNKNOWN__/NA/g' $outfname
+sed -i '/^#/d;s/__UNKNOWN__//g' $outfname

@@ -1,1 +1,1 @@
-pdlazy job -j 8
+pdlazy job -j 4
