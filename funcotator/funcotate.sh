@@ -9,7 +9,7 @@ sample=$3
 
 infname=${indir}/${sample}/${sample}${tag}.vcf
 
-outfname=out/${sample}/${sample}.maf
+outfname=out/${sample}.maf
 
 mkdir -p ${outfname%/*}
 
