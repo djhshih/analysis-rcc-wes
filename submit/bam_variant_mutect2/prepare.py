@@ -13,7 +13,7 @@ import numpy as np
 ref_root = '../../ref'
 ref_fname = 'Homo_sapiens_assembly38'
 vcf_root = "../../res/gatk-best-practices/somatic-hg38"
-bundle_root = "../../res/gatk-test-data"
+bundle_root = "../../res/gatk-test-data/mutect2"
 intervals_root = "../../res/target"
 infname = '../../annot/rcc-wes_sample-info_stage1.tsv'
 
