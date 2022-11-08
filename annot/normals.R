@@ -10,3 +10,10 @@ normal.idx <- fnames %in% normal.bams;
 
 normal.paths <- paths[normal.idx];
 qwrite(normal.paths, "normals.vtr");
+
+matched <- pheno$sample_id[!is.na(pheno$normal_id) & pheno$sample_type != "normal"];
+qwrite(matched, "matched.vtr");
+
+unmatched <- pheno$sample_id[is.na(pheno$normal_id) & pheno$sample_type != "normal"];
+qwrite(unmatched, "unmatched.vtr");
+

@@ -18,6 +18,8 @@ pheno$normal_id <- unlist(lapply(1:nrow(pheno),
 	}
 ));
 
+pheno$matched <- pheno$sample_type != "normal" & !is.na(pheno$normal_id);
+pheno$matched[pheno$sample_type == "normal"] <- NA;
 
 paths <- normalizePath(list_files("../bam", pattern=".*\\.bam", full=TRUE));
 fnames <- list_files("../bam", pattern=".*\\.bam", full=FALSE);
