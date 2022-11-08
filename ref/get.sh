@@ -1,1 +1,1 @@
-gsutil cp 'gs://genomics-public-data/resources/broad/hg38/v0/*' .
+gsutil cp -n 'gs://genomics-public-data/resources/broad/hg38/v0/*' .
