@@ -1,7 +1,8 @@
 library(io)
 library(dplyr)
 
-out.fn <- filename("rcc-wes", tag=c("mut", "w-matched-normal"));
+#out.fn <- filename("rcc-wes", tag=c("mut", "w-matched-normal"));
+out.fn <- filename("rcc-wes", tag=c("mut"));
 
 mafs <- qread("out", quote="", verbose=1, comment.char="");
 
