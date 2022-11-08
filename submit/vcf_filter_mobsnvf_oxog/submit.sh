@@ -12,10 +12,10 @@ function fstem {
 	sed -E 's|.*/||;s|[.].*||'
 }
 
-comm -2 -3 \
-	<(ls -1 ../../mutect2/*.vcf | fstem | sed 's/-filtered//') \
-	<(ls -1 .) \
-	> pending.vtr
+#comm -2 -3 \
+#	<(ls -1 ../../mutect2/*.vcf | fstem | sed 's/-filtered//') \
+#	<(ls -1 .) \
+#	> pending.vtr
 
 # number of pending samples
 npending=$(wc -l pending.vtr | cut -d ' ' -f 1)
