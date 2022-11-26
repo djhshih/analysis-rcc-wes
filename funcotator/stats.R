@@ -1,14 +1,17 @@
 library(io)
 library(dplyr)
-library(ComplexHeatmap)
-library(RColorBrewer)
-library(circlize)
 
-pheno <- qread("../annot/rcc-wes_sample-info_stage0.tsv");
+library(tidyr)
+library(ggplot2)
 
-mut <- qread("../funcotator/rcc-wes_mut_w-matched-normal.pq");
+pheno <- qread("../annot/rcc-wes_sample-info_stage1.tsv");
 
-out.fn <- filename("rcc-wes", tag=c("mut", "wmn"));
+table(pheno$matched)
+
+#mut <- qread("../funcotator/rcc-wes_mut_w-matched-normal.pq");
+mut <- qread("../funcotator/rcc-wes_mut.pq");
+
+out.fn <- filename("rcc-wes", tag=c("mut"));
 
 n.samples <- length(unique(mut$Tumor_Sample_Barcode));
 print(n.samples)
@@ -36,9 +39,34 @@ samples.tmb <- group_by(mut.f, Tumor_Sample_Barcode) %>%
 		n_mnv = sum(Variant_Type %in% c("DNP", "TNP")),
 		n_indel = sum(Variant_Type %in% c("INS", "DEL")),
 		tmb = n() / target.region.size * 1e6
-	) %>% arrange(-tmb);
+	) %>% arrange(-tmb) %>%
+		left_join(select(pheno, sample_id, matched), by=c("Tumor_Sample_Barcode"="sample_id"));
 
 qwrite(samples.tmb, insert(out.fn, "tmb", ext="tsv"));
+
+qdraw(
+	ggplot(samples.tmb, aes(x=matched, y=tmb)) +
+		theme_classic() +
+		geom_jitter(width=0.3) +
+		scale_y_log10()
+	,
+	width = 3,
+	file = insert(out.fn, tag=c("tmb", "matched-vs-unmatched"), ext="pdf")
+)
+
+samples.tmb.long <- pivot_longer(samples.tmb, cols=c("n_snv", "n_mnv", "n_indel"));
+
+qdraw(
+	ggplot(samples.tmb.long, aes(x=matched, y=value)) +
+		theme_classic() +
+		facet_wrap(~ name) +
+		geom_jitter(width=0.3) +
+		scale_y_log10()
+	,
+	width = 5,
+	file = insert(out.fn, tag=c("mut-counts", "matched-vs-unmatched"), ext="pdf")
+)
+
 
 filter(mut.f,
 	Tumor_Sample_Barcode == "HCTP_1_BM",
