@@ -2,7 +2,8 @@ library(io)
 library(dplyr)
 
 #out.fn <- filename("rcc-wes", tag=c("mut", "w-matched-normal"));
-out.fn <- filename("rcc-wes", tag=c("mut"));
+#out.fn <- filename("rcc-wes", tag=c("mut"));
+out.fn <- filename("rcc-wes", tag=c("maf"));
 
 mafs <- qread("out", quote="", verbose=1, comment.char="");
 
@@ -14,7 +15,8 @@ maf_to_mmaf <- function(x) {
 	)
 }
 
-mmaf <- do.call(rbind, lapply(mafs, maf_to_mmaf));
+#mmaf <- do.call(rbind, lapply(mafs, maf_to_mmaf));
+mmaf <- do.call(rbind, mafs);
 rownames(mmaf) <- NULL;
 
 vaf.tumour <- with(mmaf, t_alt_count / (t_alt_count + t_ref_count));
