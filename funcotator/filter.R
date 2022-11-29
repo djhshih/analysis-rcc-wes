@@ -144,22 +144,32 @@ with(mut, prop.table(table(matched, ClinVar_VCF_AF_EXAC < 0.01), margin=1))
 # remove common SNVs
 
 mut <- mutate(mut,
-	pass0 = matched | (binom_q < 1e-3 & t_alt_count >= 5),
-	pass = matched | 
-		(binom_q < 1e-3 & t_alt_count >= 5 &
-			(is.na(ClinVar_VCF_AF_EXAC) | ClinVar_VCF_AF_EXAC < 0.01)
-		)
+	common =
+		(!is.na(ClinVar_VCF_AF_EXAC) & ClinVar_VCF_AF_EXAC >= 0.01) |
+		(!is.na(ClinVar_VCF_AF_TGP) & ClinVar_VCF_AF_TGP >= 0.01) |
+		(!is.na(ClinVar_VCF_AF_ESP) & ClinVar_VCF_AF_ESP >= 0.01) |
+		grepl("true", dbSNP_G5) |
+		grepl("true", dbSNP_COMMON)
 );
 
-print(with(mut, table(pass0, pass)))
+print(with(mut, table(common)))
+print(with(mut, table(pass, common)))
+print(with(mut, prop.table(table(pass, common), 1)))
 
-g <- ggplot(mut[mut$pass, ], aes(x=t_vaf, y=ClinVar_VCF_AF_EXAC, colour=matched)) + 
+g <- ggplot(mut[mut$pass & !mut$common, ], aes(x=t_vaf, y=ClinVar_VCF_AF_EXAC, colour=matched)) + 
 	theme_classic() + 
 	geom_point()
 g
 
-mut$pass0 <- NULL;
+
+g <- ggplot(mut[mut$pass & !mut$common, ], aes(x=t_vaf, fill=matched)) + 
+	theme_classic() + 
+	facet_grid(matched ~ .) +
+	geom_histogram(bins=100)
+g
+g + xlim(0, 0.1)
+
 
 qwrite(mut, insert(out.fn, tag="filter-annot", ext="pq"));
-qwrite(mut[mut$pass, ], insert(out.fn, tag="pass", ext="pq"));
+qwrite(mut[mut$pass & !mut$common, ], insert(out.fn, tag="pass", ext="pq"));
 
