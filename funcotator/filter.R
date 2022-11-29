@@ -31,6 +31,9 @@ binom_tests <- function(xs, ns, p, alternative) {
 	))
 }
 
+# NB  In calculating binom_p, it would be more accurate to consider
+#     copy-number states; e.g. in regions with CN of 3, the minor
+#     allele would only be 33% instead of 50%.
 mut <- mutate(mut,
 	t_vaf = t_alt_count / (t_alt_count + t_ref_count),
 	n_vaf = n_alt_count / (n_alt_count + n_ref_count),
