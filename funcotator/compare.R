@@ -1,10 +1,13 @@
 library(io)
 library(dplyr)
+library(exact2x2)  # mcnemar.exact
 
-pheno <- qread("../annot/rcc-wes_sample-info_stage1.tsv");
+pheno0 <- qread("../annot/rcc-wes_sample-info_stage2.tsv");
 rcc <- qread("rcc-wes_maf_pass.pq");
 
-rcc <- left_join(rcc, select(pheno, Tumor_Sample_Barcode=sample_id, patient_id));
+rcc <- left_join(rcc, select(pheno0, Tumor_Sample_Barcode=sample_id, patient_id, sample_type, matched));
+
+gene.count.cutoff <- 3;
 
 msk.prim <- qread("msk/msk-impact-2017_rcc_prim.maf.pq");
 
@@ -18,12 +21,43 @@ ns <- c(
 	length(unique(rcc$patient_id))
 );
 
-counts.rcc <- filter(rcc, Variant_Classification %in% coding.vclasses) %>%
-	group_by(Hugo_Symbol) %>%
+core_cols <- function(x) {
+	select(x,
+		Hugo_Symbol, Chromosome, Start_Position, Tumor_Sample_Barcode, 
+		patient_id, sample_type, matched,
+		Variant_Classification, Protein_Change
+	)
+}
+
+# compare mutation burden of samples with failed vs. pass QC
+tmb.d <- group_by(rcc, Tumor_Sample_Barcode) %>%
+	summarize(mut_count = n());
+
+pheno <- left_join(pheno, tmb.d, by=c("sample_id"="Tumor_Sample_Barcode"));
+
+library(ggplot2)
+ggplot(pheno, aes(x=cn_qc, y=mut_count)) +
+	theme_classic() +
+	geom_jitter(width=0.3) + 
+	scale_y_log10()
+
+summary(filter(pheno, cn_qc == "pass")$mut_count)
+
+mut.low <- filter(tmb.d, mut_count < 10)$Tumor_Sample_Barcode;
+
+filter(rcc, Tumor_Sample_Barcode %in% mut.low) %>% core_cols()
+
+pheno$mut_qc <- ifelse(pheno$sample_id %in% mut.low, "fail", "pass");
+
+
+rcc.f <- filter(rcc, Variant_Classification %in% coding.vclasses);
+
+counts.rcc <- group_by(rcc.f, Hugo_Symbol) %>%
 	summarize(n = length(unique(patient_id)));
 
-counts.msk.prim <- filter(msk.prim, Variant_Classification %in% coding.vclasses) %>%
-	group_by(Hugo_Symbol) %>%
+msk.prim.f <- filter(msk.prim, Variant_Classification %in% coding.vclasses);
+
+counts.msk.prim <- group_by(msk.prim.f, Hugo_Symbol) %>%
 	summarize(n = length(unique(Tumor_Sample_Barcode)));
 
 counts <- inner_join(counts.msk.prim, counts.rcc, by="Hugo_Symbol");
@@ -31,13 +65,23 @@ counts <- inner_join(counts.msk.prim, counts.rcc, by="Hugo_Symbol");
 counts %>% arrange(-n.x)
 counts %>% arrange(-n.y)
 
+comp_test <- function(gene, counts, alternative) {
+	idx <- counts$Hugo_Symbol %in% gene;
+	counts.sel <- colSums(counts[idx, -1, drop=FALSE]);
+	counts.other <- colSums(counts[!idx, -1, drop=FALSE]);
+	ct <- matrix(
+		c(counts.other, counts.sel),
+		nrow=2
+	);
+	fisher.test(ct, alternative=alternative)
+}
+
 # first column of counts: reference
-comp_test <- function(gene, counts, ns, alternative) {
+enrich_test <- function(gene, counts, ns, alternative) {
 	idx <- counts$Hugo_Symbol %in% gene;
 	counts.sel <- colSums(counts[idx, -1, drop=FALSE]);
 	ct <- matrix(
 		c(
-			#colSums(counts[!idx, -1, drop=FALSE]),
 			ns - counts.sel,
 			counts.sel
 		),
@@ -47,7 +91,32 @@ comp_test <- function(gene, counts, ns, alternative) {
 }
 
 genes <- counts$Hugo_Symbol;
-hs <- lapply(genes, function(g) comp_test(g, counts, ns, alternative="two.sided"));
+
+# enrichment test, using all samples
+
+hs <- lapply(genes, function(g) enrich_test(g, counts, ns, alternative="two.sided"));
+odds.ratios <- unlist(lapply(hs, function(h) h$estimate));
+ps <- unlist(lapply(hs, function(h) h$p.value));
+qs <- p.adjust(ps, method="BH");
+
+d <- data.frame(
+	gene = genes,
+	odds_ratio = odds.ratios,
+	p = ps,
+	q = qs
+);
+
+summary(d$odds_ratio)
+
+d <- d[order(d$p), ];
+d[d$q < 0.1, ]
+
+
+# ---
+
+# competitive test, using all samples
+
+hs <- lapply(genes, function(g) comp_test(g, counts, alternative="greater"));
 odds.ratios <- unlist(lapply(hs, function(h) h$estimate));
 ps <- unlist(lapply(hs, function(h) h$p.value));
 qs <- p.adjust(ps, method="BH");
@@ -61,4 +130,117 @@ d <- data.frame(
 
 d <- d[order(d$p), ];
 d[d$q < 0.25, ]
+
+# ---
+
+rcc.f.m <- filter(rcc, Variant_Classification %in% coding.vclasses, matched);
+
+counts.rcc.m <- group_by(rcc.f.m, Hugo_Symbol) %>%
+	summarize(n = length(unique(patient_id)));
+
+counts.m <- inner_join(counts.msk.prim, counts.rcc.m, by="Hugo_Symbol");
+
+counts.m %>% arrange(-n.x)
+counts.m %>% arrange(-n.y)
+
+# enrichment test, using only matched samples
+
+
+counts.m.f <- filter(counts.m, n.y >= gene.count.cutoff);
+
+hs <- lapply(genes,
+	function(g) enrich_test(g, counts.m.f, ns, alternative="two.sided")
+);
+odds.ratios <- unlist(lapply(hs, function(h) h$estimate));
+ps <- unlist(lapply(hs, function(h) h$p.value));
+qs <- p.adjust(ps, method="BH");
+
+d <- data.frame(
+	gene = genes,
+	odds_ratio = odds.ratios,
+	p = ps,
+	q = qs
+);
+
+summary(d$odds_ratio)
+
+d <- d[order(d$p), ];
+head(d)
+d[d$q < 0.1, ]
+
+filter(counts.m.f, Hugo_Symbol == "SF3B1")
+
+# ---
+
+# paired analysis
+# mcnemar.test
+
+with(pheno, table(sample_type))
+with(pheno, table(matched))
+
+pheno <- filter(pheno, mut_qc == "pass");
+
+bm.d <- group_by(pheno, patient_id) %>%
+	summarize(
+		bm_matched = "brain met" %in% sample_type & ("primary" %in% sample_type | "extracranial met" %in% sample_type)
+	);
+
+bm.matched.patients <- bm.d$patient_id[bm.d$bm_matched];
+
+rcc.fm <- filter(rcc.f, patient_id %in% bm.matched.patients, matched);
+gene.counts.d <- group_by(rcc.fm, Hugo_Symbol) %>%
+	summarize(n = length(unique(patient_id)));
+
+genes <- filter(gene.counts.d, n >= gene.count.cutoff)$Hugo_Symbol;
+
+bm.m <- array(0, dim=c(length(bm.matched.patients), 2, length(genes)));
+dimnames(bm.m) <- list(
+	patient_id = bm.matched.patients,
+	sample_type = c("not_bm", "bm"),
+	gene = genes
+);
+
+for (gene in genes) {
+	d <- filter(rcc.fm, Hugo_Symbol == gene);
+	pids <- d$patient_id;
+	stypes <- ifelse(d$sample_type == "brain met", 2, 1);
+	bm.m[pids, stypes, gene] <- 1;
+}
+
+filter(rcc.fm, Hugo_Symbol == "SYNE1") %>% core_cols()
+filter(rcc.fm, Hugo_Symbol == "WDFY3") %>% core_cols()
+filter(rcc.fm, Hugo_Symbol == "RGPD3") %>% core_cols()
+
+# construct contingency table from mutation matrix
+mut_mat_to_ct <- function(mat) {
+	matrix(c(
+			sum(mat[,1] == 0 & mat[,2] == 0),
+			sum(mat[,1] == 1 & mat[,2] == 0),
+			sum(mat[,1] == 0 & mat[,2] == 1),
+			sum(mat[,1] == 1 & mat[,2] == 1)
+		),
+		nrow=2
+	)
+}
+
+cts <- apply(bm.m, 3, mut_mat_to_ct, simplify=FALSE);
+
+hs.paired <- lapply(cts, mcnemar.exact);
+d.paired <- data.frame(
+	gene = names(hs.paired),
+	n = gene.counts.d$n[match(names(hs.paired), gene.counts.d$Hugo_Symbol)],
+	odds_ratio = unname(unlist(lapply(hs.paired, function(h) h$estimate))),
+	p = unname(unlist(lapply(hs.paired, function(h) h$p.value)))
+);
+d.paired$q = p.adjust(d.paired$p, method="BH")
+
+d.paired <- d.paired[order(d.paired$p), ];
+
+d.paired[which(d.paired$p < 0.5), ]
+
+genes.paired <- d.paired$gene[which(d.paired$p < 0.5)];
+cts[genes.paired]
+
+# ---
+
 
