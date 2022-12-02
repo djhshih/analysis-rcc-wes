@@ -4,16 +4,17 @@ library(ComplexHeatmap)
 library(RColorBrewer)
 library(circlize)
 
-#pheno0 <- qread("../annot/rcc-wes_sample-info_stage0.tsv");
 pheno0 <- qread("../annot/rcc-wes_sample-info_stage2.tsv");
 
+#mut <- qread("../funcotator/rcc-wes_mut_w-matched-normal.pq");
+mut <- qread("../funcotator/rcc-wes_maf.pq");
 
-mut <- qread("../funcotator/rcc-wes_mut_w-matched-normal.pq");
-
-out.fn <- filename("rcc-wes", tag=c("mut", "wmn"), date=NA);
+#out.fn <- filename("rcc-wes", tag=c("mut", "wmn"), date=NA);
+out.fn <- filename("rcc-wes", tag=c("maf"), date=NA);
 
 genes.tcga <- c("VHL", "PBRM1", "SETD2", "KDM5C", "BAP1", "PTEN", "MTOR", "TP53", "PIK3CA");
-genes.add <- c("PLEC", "CSMD3", "CHD7", "ITPR2", "RYR1", "SF3B1");
+genes.add <- NULL;
+#genes.add <- c("PLEC", "CSMD3", "CHD7", "ITPR2", "RYR1", "SF3B1");
 
 genes <- c(genes.tcga, genes.add);
 
@@ -25,7 +26,7 @@ mut.sel <- filter(mut, Hugo_Symbol %in% genes);
 mut.sel$gene <- factor(mut.sel$Hugo_Symbol, genes);
 
 mut.sel <- left_join(mut.sel, 
-	select(pheno, Tumor_Sample_Barcode=sample_id, patient_id, sample_type), 
+	select(pheno0, Tumor_Sample_Barcode=sample_id, patient_id, sample_type), 
 	by="Tumor_Sample_Barcode"
 );
 
@@ -126,9 +127,8 @@ ht <- oncoPrint(mats,
 	col = col
 );
 
-filter(mut, Hugo_Symbol == "PCDHGA2")
-
-pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=4, height=5);
+#pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=4, height=5);
+pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=6, height=5);
 draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom");
 dev.off();
 
