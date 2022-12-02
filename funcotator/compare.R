@@ -90,6 +90,9 @@ enrich_test <- function(gene, counts, ns, alternative) {
 	fisher.test(ct, alternative=alternative)
 }
 
+
+# ---
+
 genes <- counts$Hugo_Symbol;
 
 # enrichment test, using all samples
@@ -109,6 +112,7 @@ d <- data.frame(
 summary(d$odds_ratio)
 
 d <- d[order(d$p), ];
+head(d)
 d[d$q < 0.1, ]
 
 
@@ -145,7 +149,6 @@ counts.m %>% arrange(-n.y)
 
 # enrichment test, using only matched samples
 
-
 counts.m.f <- filter(counts.m, n.y >= gene.count.cutoff);
 
 hs <- lapply(genes,
@@ -172,11 +175,7 @@ filter(counts.m.f, Hugo_Symbol == "SF3B1")
 
 # ---
 
-# paired analysis
-# mcnemar.test
-
-with(pheno, table(sample_type))
-with(pheno, table(matched))
+# paired analysis using exact McNemar's test
 
 pheno <- filter(pheno, mut_qc == "pass");
 
@@ -187,7 +186,8 @@ bm.d <- group_by(pheno, patient_id) %>%
 
 bm.matched.patients <- bm.d$patient_id[bm.d$bm_matched];
 
-rcc.fm <- filter(rcc.f, patient_id %in% bm.matched.patients, matched);
+#rcc.fm <- filter(rcc.f, patient_id %in% bm.matched.patients, matched);
+rcc.fm <- filter(rcc.f, patient_id %in% bm.matched.patients);
 gene.counts.d <- group_by(rcc.fm, Hugo_Symbol) %>%
 	summarize(n = length(unique(patient_id)));
 
@@ -238,9 +238,8 @@ d.paired <- d.paired[order(d.paired$p), ];
 
 d.paired[which(d.paired$p < 0.5), ]
 
-genes.paired <- d.paired$gene[which(d.paired$p < 0.5)];
+genes.paired <- d.paired$gene[which(d.paired$p < 0.1)];
 cts[genes.paired]
 
 # ---
-
 
