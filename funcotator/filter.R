@@ -161,12 +161,17 @@ g <- ggplot(mut[mut$pass & !mut$common, ], aes(x=t_vaf, y=ClinVar_VCF_AF_EXAC, c
 	geom_point()
 g
 
+g <- ggplot(mut, aes(x=t_vaf, fill=matched)) + 
+	theme_classic() + 
+	facet_grid(matched ~ .) +
+	geom_histogram(bins=100)
+qdraw(g, insert(out.fn, tag=c("hist", "before"), ext="pdf"));
 
 g <- ggplot(mut[mut$pass & !mut$common, ], aes(x=t_vaf, fill=matched)) + 
 	theme_classic() + 
 	facet_grid(matched ~ .) +
 	geom_histogram(bins=100)
-g
+qdraw(g, insert(out.fn, tag=c("hist", "filterd"), ext="pdf"));
 g + xlim(0, 0.1)
 
 
