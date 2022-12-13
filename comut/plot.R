@@ -128,7 +128,7 @@ ht <- oncoPrint(mats,
 );
 
 #pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=4, height=5);
-pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=6, height=5);
+pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=7, height=5);
 draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom");
 dev.off();
 

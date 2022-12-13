@@ -10,15 +10,11 @@ rcc <- left_join(rcc, select(pheno0, Tumor_Sample_Barcode=sample_id, patient_id,
 gene.count.cutoff <- 3;
 
 msk.prim <- qread("msk/msk-impact-2017_rcc_prim.maf.pq");
+tcga.kirc <- qread("tcga/tcga-kirc-2018.maf.pq");
 
 coding.vclasses <- c(
 	"Frame_Shift_Del", "Frame_Shift_Ins", "Nonsense_Mutation", "Splice_Site",
 	"In_Frame_De", "In_Frame_Ins", "Missense_Mutation"
-);
-
-ns <- c(
-	length(unique(msk.prim$Tumor_Sample_Barcode)),
-	length(unique(rcc$patient_id))
 );
 
 core_cols <- function(x) {
@@ -33,7 +29,7 @@ core_cols <- function(x) {
 tmb.d <- group_by(rcc, Tumor_Sample_Barcode) %>%
 	summarize(mut_count = n());
 
-pheno <- left_join(pheno, tmb.d, by=c("sample_id"="Tumor_Sample_Barcode"));
+pheno <- left_join(pheno0, tmb.d, by=c("sample_id"="Tumor_Sample_Barcode"));
 
 library(ggplot2)
 ggplot(pheno, aes(x=cn_qc, y=mut_count)) +
@@ -52,19 +48,58 @@ pheno$mut_qc <- ifelse(pheno$sample_id %in% mut.low, "fail", "pass");
 
 rcc.f <- filter(rcc, Variant_Classification %in% coding.vclasses);
 
-counts.rcc <- group_by(rcc.f, Hugo_Symbol) %>%
-	summarize(n = length(unique(patient_id)));
+# add OR combinations of mutations
+add_mut_combo <- function(mut, combos) {
+	# add the OR-combination of mutations
+  # combination is active if any gene in combination is mutated
+	muts.add <- do.call(rbind, lapply(combos, function(combo) {
+		idx <- mut$Hugo_Symbol %in% combo;
+		combo.name <- paste0(combo, collapse="_");
+		mut.add <- mut[idx, ];
+		mut.add$Hugo_Symbol <- combo.name;
+		mut.add
+	}));
+
+	rbind(mut, muts.add)
+}
+
+combos <- list(c("PIK3CA", "PTEN"));
+names(combos) <- unlist(lapply(combos, function(combo) paste0(combo, collapse="_")));
 
 msk.prim.f <- filter(msk.prim, Variant_Classification %in% coding.vclasses);
+tcga.kirc.f <- filter(tcga.kirc, Variant_Classification %in% coding.vclasses);
+
+rcc.f <- add_mut_combo(rcc.f, combos);
+msk.prim.f <- add_mut_combo(msk.prim.f, combos);
+tcga.kirc.f <- add_mut_combo(tcga.kirc.f, combos);
+
+counts.rcc <- group_by(rcc.f, Hugo_Symbol) %>%
+	summarize(n = length(unique(patient_id)));
 
 counts.msk.prim <- group_by(msk.prim.f, Hugo_Symbol) %>%
 	summarize(n = length(unique(Tumor_Sample_Barcode)));
 
-counts <- inner_join(counts.msk.prim, counts.rcc, by="Hugo_Symbol");
+counts.tcga.kirc <- group_by(tcga.kirc.f, Hugo_Symbol) %>%
+	summarize(n = length(unique(Tumor_Sample_Barcode)));
+
+mut.ref <- msk.prim.f;
+counts.ref <- counts.msk.prim;
+
+#mut.ref <- tcga.kirc.f;
+#counts.ref <- counts.tcga.kirc;
+
+ns <- c(
+	length(unique(mut.ref$Tumor_Sample_Barcode)),
+	length(unique(rcc$patient_id))
+);
+
+counts <- inner_join(counts.ref, counts.rcc, by="Hugo_Symbol");
 
 counts %>% arrange(-n.x)
 counts %>% arrange(-n.y)
 
+# competitive test within each cohort
+# accounts for cohort-specific mutation rates
 comp_test <- function(gene, counts, alternative) {
 	idx <- counts$Hugo_Symbol %in% gene;
 	counts.sel <- colSums(counts[idx, -1, drop=FALSE]);
@@ -137,15 +172,20 @@ d[d$q < 0.25, ]
 
 # ---
 
-rcc.f.m <- filter(rcc, Variant_Classification %in% coding.vclasses, matched);
+rcc.f.m <- filter(rcc.f, Variant_Classification %in% coding.vclasses, matched);
+
+filter(rcc.f, Hugo_Symbol %in% combos$PIK3CA_PTEN) %>% select(Hugo_Symbol, patient_id, sample_type, Variant_Classification)
+filter(rcc.f.m, Hugo_Symbol %in% combos$PIK3CA_PTEN) %>% select(Hugo_Symbol, patient_id, sample_type, Variant_Classification)
 
 counts.rcc.m <- group_by(rcc.f.m, Hugo_Symbol) %>%
 	summarize(n = length(unique(patient_id)));
 
-counts.m <- inner_join(counts.msk.prim, counts.rcc.m, by="Hugo_Symbol");
+counts.m <- inner_join(counts.ref, counts.rcc.m, by="Hugo_Symbol");
 
 counts.m %>% arrange(-n.x)
 counts.m %>% arrange(-n.y)
+
+# ---
 
 # enrichment test, using only matched samples
 
@@ -171,7 +211,11 @@ d <- d[order(d$p), ];
 head(d)
 d[d$q < 0.1, ]
 
+filter(d, gene %in% names(combos))
+
 filter(counts.m.f, Hugo_Symbol == "SF3B1")
+
+filter(counts.m.f, Hugo_Symbol %in% names(combos))
 
 # ---
 
@@ -190,6 +234,9 @@ bm.matched.patients <- bm.d$patient_id[bm.d$bm_matched];
 rcc.fm <- filter(rcc.f, patient_id %in% bm.matched.patients);
 gene.counts.d <- group_by(rcc.fm, Hugo_Symbol) %>%
 	summarize(n = length(unique(patient_id)));
+
+filter(gene.counts.d, Hugo_Symbol %in% unlist(combos))
+filter(gene.counts.d, Hugo_Symbol %in% names(combos))
 
 genes <- filter(gene.counts.d, n >= gene.count.cutoff)$Hugo_Symbol;
 
@@ -240,6 +287,17 @@ d.paired[which(d.paired$p < 0.5), ]
 
 genes.paired <- d.paired$gene[which(d.paired$p < 0.1)];
 cts[genes.paired]
+
+filter(d.paired, gene %in% names(combos));
+
+cts[unlist(combos)]
+cts[names(combos)]
+
+n.shared <- sum(unlist(lapply(cts, function(ct) ct[2, 2])));
+n.bm.specific <- sum(unlist(lapply(cts, function(ct) ct[1, 2])));
+n.specific <- sum(unlist(lapply(cts, function(ct) ct[1, 2] + ct[2, 1])));
+
+n.shared / (n.specific + n.shared)
 
 # ---
 
