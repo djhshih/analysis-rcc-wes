@@ -3,7 +3,7 @@
 library(io)
 library(dplyr)
 
-source("mut-excl-f.R")
+source("mut-excl.R")
 
 #pheno0 <- qread("../../annot/rcc-wes_sample-info_stage2.tsv");
 cna <- qread("rcc-wes_cna.mtx");
