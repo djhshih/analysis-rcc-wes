@@ -189,6 +189,8 @@ names(agreems) <- colnames(sc.m.cna);
 
 hist(agreems, breaks=20)
 
+# --- Plot copy-number profiles before and after masking
+
 d.sc <- melt(sc.m.cna, varnames=c("arm", "clone"));
 d.sc.masked <- melt(sc.m.cna.masked, varnames=c("arm", "clone"));
 
@@ -219,4 +221,6 @@ qdraw(
 # 
 
 qwrite(mat, insert(rds.fn, tag=c("cn", "state")));
+
+qwrite(sc.m.cna.masked, insert(rds.fn, tag="cna"));
 
