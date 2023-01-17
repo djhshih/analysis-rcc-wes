@@ -27,6 +27,6 @@ res.d <- find_mut_excl_pairs(has.cna);
 fdr <- 0.1;
 res.d[res.d$q < fdr, ]
 
-qwrite(res.d, insert(out.fn, tag="features", ext="vtr"));
+qwrite(list(gain=features.gain, loss=features.loss), insert(out.fn, tag="features", ext="rds"));
 qwrite(res.d, insert(out.fn, ext="tsv"));
 

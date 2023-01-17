@@ -88,8 +88,8 @@ find_mut_excl_pairs <- function(events) {
 
 	# construct results table
 	res.d <- data.frame(
-		feature1 = vapply(feature.pairs, function(x) x[1], ""),
-		feature2 = vapply(feature.pairs, function(x) x[2], "")
+		feature1 = vapply(pairs, function(x) x[1], ""),
+		feature2 = vapply(pairs, function(x) x[2], "")
 	);
 	res.d$dir1 <- directions[res.d$feature1];
 	res.d$dir2 <- directions[res.d$feature2];
