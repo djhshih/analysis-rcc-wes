@@ -21,7 +21,7 @@ features.loss <- enrich.loss$feature[which(enrich.loss$q < fdr)];
 features.gain <- setdiff(features.gain, features.redundant);
 features.loss <- setdiff(features.loss, features.redundant);
 
-has.cna <- cn_to_events(cna, features.gain, features.loss);
+has.cna <- cna_to_events(cna, features.gain, features.loss);
 res.d <- find_mut_excl_pairs(has.cna);
 
 fdr <- 0.1;
