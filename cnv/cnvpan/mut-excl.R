@@ -11,12 +11,12 @@ out.fn <- filename("rcc-wes", tag=c("cna", "mut-excl"));
 enrich.gain <- qread("rcc-wes_cna_paired-enrich_gain.tsv");
 enrich.loss <- qread("rcc-wes_cna_paired-enrich_loss.tsv");
 # data-set specific parameter
-features.redundant <- c("7p", "7q", "14", "4");
+features.redundant <- c("7p", "7q", "10", "14", "4");
 
 fdr <- 0.1;
 
 features.gain <- enrich.gain$feature[which(enrich.gain$q < fdr)];
-features.loss <- enrich.loss$feature[which(enrich.gain$q < fdr)];
+features.loss <- enrich.loss$feature[which(enrich.loss$q < fdr)];
 
 # assume that the same feature is not both gained and lost
 stopifnot(length(intersect(features.gain, features.loss)) == 0)
