@@ -54,5 +54,6 @@ cn <- list(
 stopifnot(nrow(cn$feature) == nrow(cn$x));
 stopifnot(nrow(cn$pheno) == ncol(cn$x));
 
+qwrite(pheno, insert(rds.fn, "sample-info"));
 qwrite(cn, rds.fn);
 

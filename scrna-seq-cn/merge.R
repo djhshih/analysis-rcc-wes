@@ -23,6 +23,9 @@ if (arms.only) {
 	ex <- ex[grep("p|q", rownames(ex)), ];
 }
 
+# scRNA-seq calls are all loss across all clones
+features.blacklist <- c("13p", "14p", "15p", "21p", "22p");
+
 intersect_regions <- function(region, bound) {
 	if (region$chromosome != bound$chromosome) return (NULL);
 	s <- max(region$start, bound$start);
@@ -71,6 +74,8 @@ if (remove.chrm) {
 if (arms.only) {
 	chrom.arms <- chrom.arms[grep("p|q", names(chrom.arms))];
 }
+
+chrom.arms <- chrom.arms[! names(chrom.arms) %in% features.blacklist];
 
 # --- Prepare segments
 
@@ -143,7 +148,9 @@ valid <- !is.na(idx);
 
 pheno.m <- sc$pheno[valid, ];
 sc.m <- mat[, valid];
-ex.m <- ex[, idx[valid]];
+ex.m <- ex[match(rownames(sc.m), rownames(ex)), idx[valid]];
+
+
 
 dim(sc.m)
 dim(ex.m)
@@ -155,16 +162,17 @@ hist(sc.m, breaks=100)
 hist(ex.m, breaks=100)
 
 call_cna <- function(mat, cut) {
-	mat.cna <- matrix(0, nrow=nrow(mat), ncol=ncol(mat));
-	rownames(mat.cna) <- rownames(mat);
-	colnames(mat.cna) <- colnames(mat);
+	mat.cna <- matrix(0,
+		nrow=nrow(mat), ncol=ncol(mat),
+		dimnames=dimnames(mat)
+	);
 	mat.cna[mat > cut] <- 1;
 	mat.cna[mat < -cut] <- -1;
 	mat.cna
 }
 
 sc.state.cut <- 0.4;
-ex.state.cut <- 0.1;
+ex.state.cut <- 0.2;
 
 ex.m.cna <- call_cna(ex.m, ex.state.cut);
 sc.m.cna <- call_cna(sc.m, sc.state.cut);
@@ -180,14 +188,57 @@ mask_cna <- function(mat, mask) {
 
 sc.m.cna.masked <- mask_cna(sc.m.cna, ex.m.cna);
 
-agreems <- unlist(lapply(1:ncol(sc.m.cna),
-	function(j) {
-		mean(sc.m.cna[, j] == ex.m.cna[, j])
-	}
-));
-names(agreems) <- colnames(sc.m.cna);
+agreement_score <- function(sc.m.cna, ex.m.cna) {
+	agreems <- unlist(lapply(1:ncol(sc.m.cna),
+		function(j) {
+			mean(sc.m.cna[, j] == ex.m.cna[, j])
+		}
+	));
+	names(agreems) <- colnames(sc.m.cna);
+	agreems
+}
+
+agreems <- agreement_score(sc.m.cna, ex.m.cna);
 
 hist(agreems, breaks=20)
+
+# --- Find threshold that maximizes mean agreement score
+
+agreement_score <- function(sc.m.cna, ex.m.cna) {
+	agreems <- unlist(lapply(1:ncol(sc.m.cna),
+		function(j) {
+			sum(sc.m.cna[, j] == ex.m.cna[, j])
+		}
+	));
+	names(agreems) <- colnames(sc.m.cna);
+	agreems
+}
+
+summary(as.numeric(sc.m))
+bins <- hist(as.numeric(sc.m), breaks=100);
+sc.state.cuts <- bins$breaks[bins$breaks > 0];
+mean.agreem.scores <- unlist(lapply(sc.state.cuts,
+	function(sc.state.cut) {
+		sc.m.cna <- call_cna(sc.m, sc.state.cut);
+		mean(agreement_score(sc.m.cna, ex.m.cna));
+	}
+));
+
+agreem.d <- data.frame(sc_cn_threshold = sc.state.cuts, agreement = mean.agreem.scores);
+ggplot(agreem.d, aes(x = sc_cn_threshold, y = agreement)) +
+	theme_classic() +
+	geom_line()
+
+# --- Evaluate ROC of scRNA-seq CN estimates
+
+library(precrec)
+
+gains.eval <- evalmod(scores=as.numeric(sc.m), labels=c(ex.m.cna > 0));
+losses.eval <- evalmod(scores=-as.numeric(sc.m), labels=c(ex.m.cna < 0));
+
+plot(gains.eval)
+plot(losses.eval)
+
 
 # --- Plot copy-number profiles before and after masking
 
@@ -200,7 +251,7 @@ qdraw(
 		geom_raster() +
 		scale_fill_gradient2(low=muted("blue"), high=muted("red"))
 	,
-	width = 6,
+	width = 12,
 	height = 18,
 	file = insert(pdf.fn, tag="cn-events")
 )
@@ -211,7 +262,7 @@ qdraw(
 		geom_raster() +
 		scale_fill_gradient2(low=muted("blue"), high=muted("red"))
 	,
-	width = 6,
+	width = 12,
 	height = 18,
 	file = insert(pdf.fn, tag=c("cn-events", "masked"))
 )
