@@ -91,11 +91,9 @@ col <- c(
 	del = "#C34A37"
 );
 
-#exac.pop.cols <- brewer.pal(7, "Set1");
-#names(exac.pop.cols) <- c("FIN", "EAS", "AFR", "AMR", "NFE", "SAS", "OTH");
-
-pheno <- pheno0[match(patients, pheno0$patient_id), ];
-
+# we can only select one sample here...
+pheno0.bm <- filter(pheno0, sample_type == "brain met");
+pheno <- pheno0.bm[match(patients, pheno0.bm$patient_id), ];
 
 # purple #835FC3
 # violet #D75DB2
