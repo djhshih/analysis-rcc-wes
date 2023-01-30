@@ -72,6 +72,7 @@ rowSums(missense_bmet)
 rowSums(nfsindel_bmet)
 rowSums(disrupt_bmet)
 
+# ---
 
 mats <- list(
 	missense = missense_bmet,
@@ -82,12 +83,12 @@ mats <- list(
 );
 
 col <- c(
-	background = "#CCCCCC",
-	missense = "#009000",
-	nfsindel = "orange3",
-	disrupt = "purple",
-	amp = "red2",
-	del = "royalblue2"
+	background = "#EEEEEE",
+	missense = "#11C9A7",
+	nfsindel = "#D156AC",
+	disrupt = "#FF9772",
+	amp = "#2D73D3",
+	del = "#C34A37"
 );
 
 #exac.pop.cols <- brewer.pal(7, "Set1");
@@ -95,11 +96,19 @@ col <- c(
 
 pheno <- pheno0[match(patients, pheno0$patient_id), ];
 
+
+# purple #835FC3
+# violet #D75DB2
+# pink #FF6F92
+# orange #FF9772
+# yellow-orange #FFC760
+# pale yellow #FAF870
+
 ha <- HeatmapAnnotation(
 	df = as.data.frame(select(pheno, center, specimen_material)),
 	col = list(
-		center = c(EMR="plum", HCTP="plum2", MDA="plum4"),
-		specimen_material = c(FFPE="goldenrod", frozen="goldenrod4")
+		center = c(EMR="#A689CC", HCTP="#E37b94", MDA="#FCEAFF"),
+		specimen_material = c(FFPE="#FFC760", frozen="#FAF870")
 	),
 	gap = unit(0.5, "mm"),
 	show_annotation_name = TRUE
@@ -127,7 +136,6 @@ ht <- oncoPrint(mats,
 	col = col
 );
 
-#pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=4, height=5);
 pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=7, height=5);
 draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom");
 dev.off();
