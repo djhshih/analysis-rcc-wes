@@ -107,7 +107,7 @@ mats <- list(
 
 col <- c(
 	background = "#EEEEEE",
-	missing = "#999999",
+	missing = "#AAAAAA",
 	missense = "#11C9A7",
 	nfsindel = "#D156AC",
 	disrupt = "#FF9772",
@@ -167,7 +167,7 @@ ht <- oncoPrint(mats,
 	),
 	top_annotation = ha,
 	#show_row_barplot = FALSE,
-	split = gene.types,
+	show_pct = FALSE,   # missingness is counted as an event as well!
 	col = col
 );
 
