@@ -88,6 +88,10 @@ nfsindel_bmet <- get_mutation_matrix(mut.sel, c("In_Frame_Del", "In_Frame_Ins"),
 disrupt_prim <- get_mutation_matrix(mut.sel, c("Nonsense_Mutation", "Frame_Shift_Del", "Frame_Shift_Ins", "Splice_Site"), "primary");
 disrupt_bmet <- get_mutation_matrix(mut.sel, c("Nonsense_Mutation", "Frame_Shift_Del", "Frame_Shift_Ins", "Splice_Site"), "brain met");
 
+missense_prim[missing_prim > 0] <- NA;
+nfsindel_prim[missing_prim > 0] <- NA;
+disrupt_prim[missing_prim > 0] <- NA;
+
 rowSums(missense_bmet)
 rowSums(nfsindel_bmet)
 rowSums(disrupt_bmet)
@@ -95,7 +99,7 @@ rowSums(disrupt_bmet)
 # ---
 
 mats <- list(
-	missing_prim = missing_prim,
+	#missing_prim = missing_prim,
 	#missing_bmet = missing_bmet,
 	missense_prim = missense_prim,
 	nfsindel_prim = nfsindel_prim,
@@ -107,7 +111,7 @@ mats <- list(
 
 col <- c(
 	background = "#EEEEEE",
-	missing = "#999999",
+	#missing = "#999999",
 	missense = "#11C9A7",
 	nfsindel = "#D156AC",
 	disrupt = "#FF9772",
@@ -142,8 +146,6 @@ h.f <- 0.25;
 ht <- oncoPrint(mats,
 	alter_fun = list(
 			background = function(x, y, w, h) grid.rect(x, y, w*0.8, h*0.8, gp = gpar(fill = col["background"], col=NA)),
-			missing_prim = function(x, y, w, h) grid.rect(x, y+h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["missing"], col = NA)),
-			#missing_bmet = function(x, y, w, h) grid.rect(x, y-h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["missing"], col = NA)),
 			amp_prim = function(x, y, w, h) grid.rect(x, y+h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["amp"], col = NA)),
 			del_prim = function(x, y, w, h) grid.rect(x, y+h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["del"], col = NA)),
 			missense_prim = function(x, y, w, h) grid.rect(x, y+h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["missense"], col = NA)),
@@ -158,11 +160,11 @@ ht <- oncoPrint(mats,
 	row_order = NULL,
 	heatmap_legend_param = list(
 		title = "Alterations",
-		at = c("missing_prim", "missense_prim", "nfsindel_prim", "disrupt_prim", "amp_prim", "del_prim",
-					                 "missense_bmet", "nfsindel_bmet", "disrupt_bmet", "amp_bmet", "del_bmet"),
-		labels = c("No sample", rep(
+		at = c("missense_prim", "nfsindel_prim", "disrupt_prim", "amp_prim", "del_prim",
+		       "missense_bmet", "nfsindel_bmet", "disrupt_bmet", "amp_bmet", "del_bmet"),
+		labels = rep(
 			c("Missense mutation", "In-frame indel", "Nonsense/frameshift/splice", "High amplification", "Homozygous deletion"),
-		times=2)),
+		times=2),
 		nrow = 2
 	),
 	top_annotation = ha,
