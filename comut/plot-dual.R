@@ -179,6 +179,3 @@ dev.off();
 # prim has TP53 missense
 # bmet has TP53 missense (different location) AND frame-shift-del
 
-# TODO show missingness
-#      currently, we cannot distinguish between missingness and no mutation
-
