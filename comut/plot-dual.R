@@ -18,9 +18,6 @@ genes.add <- NULL;
 
 genes <- c(genes.tcga, genes.add);
 
-ith <- function(xs, i) {
-	unlist(lapply(xs, function(x) x[i]))
-}
 
 mut.sel <- filter(mut, Hugo_Symbol %in% genes);
 mut.sel$gene <- factor(mut.sel$Hugo_Symbol, genes);

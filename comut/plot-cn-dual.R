@@ -14,12 +14,6 @@ features.gain <- c("8q", "1q");
 features.loss <- c("4q", "7q", "8p", "9p", "10q", "14q");
 features <- c(features.gain, features.loss);
 
-
-ith <- function(xs, i) {
-	unlist(lapply(xs, function(x) x[i]))
-}
-
-
 patients <- unique(pheno0$patient_id);
 
 G <- length(features);
