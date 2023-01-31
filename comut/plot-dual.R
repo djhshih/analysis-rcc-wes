@@ -36,6 +36,8 @@ patients <- unique(pheno0$patient_id);
 G <- length(genes);
 N <- length(patients);
 
+# ---
+
 get_mutations <- function(x, gene, mutation_type, sample_type) {
 	as.integer(patients %in% as.character(
 		x$patient_id[x$Hugo_Symbol == gene &
@@ -44,7 +46,7 @@ get_mutations <- function(x, gene, mutation_type, sample_type) {
 	))
 }
 
-get_mutations(mut.sel, "VHL", "Missense_Mutation", "primary")
+get_mutations(mut.sel, "VHL", "Missense_Mutation", c("primary", "extracranial met"))
 get_mutations(mut.sel, "VHL", "Missense_Mutation", "brain met")
 
 get_mutation_matrix <- function(mut.sel, mutation_type, sample_type) {
@@ -74,19 +76,22 @@ get_missingness_matrix <- function(sample_type) {
 	)
 }
 
-missing_prim <- get_missingness_matrix("primary");
-missing_bmet <- get_missingness_matrix("brain met");
+group0 <- c("primary", "extracranial met");
+group1 <- "brain met";
+
+missing_prim <- get_missingness_matrix(group0);
+missing_bmet <- get_missingness_matrix(group1);
 
 table(mut.sel$Variant_Classification)
 table(mut.sel$sample_type)
 table(mut.sel$gene, mut.sel$sample_type)
 
-missense_prim <- get_mutation_matrix(mut.sel, "Missense_Mutation", "primary");
-missense_bmet <- get_mutation_matrix(mut.sel, "Missense_Mutation", "brain met");
-nfsindel_prim <- get_mutation_matrix(mut.sel, c("In_Frame_Del", "In_Frame_Ins"), "primary");
-nfsindel_bmet <- get_mutation_matrix(mut.sel, c("In_Frame_Del", "In_Frame_Ins"), "brain met");
-disrupt_prim <- get_mutation_matrix(mut.sel, c("Nonsense_Mutation", "Frame_Shift_Del", "Frame_Shift_Ins", "Splice_Site"), "primary");
-disrupt_bmet <- get_mutation_matrix(mut.sel, c("Nonsense_Mutation", "Frame_Shift_Del", "Frame_Shift_Ins", "Splice_Site"), "brain met");
+missense_prim <- get_mutation_matrix(mut.sel, "Missense_Mutation", group0);
+missense_bmet <- get_mutation_matrix(mut.sel, "Missense_Mutation", group1);
+nfsindel_prim <- get_mutation_matrix(mut.sel, c("In_Frame_Del", "In_Frame_Ins"), group0);
+nfsindel_bmet <- get_mutation_matrix(mut.sel, c("In_Frame_Del", "In_Frame_Ins"), group1);
+disrupt_prim <- get_mutation_matrix(mut.sel, c("Nonsense_Mutation", "Frame_Shift_Del", "Frame_Shift_Ins", "Splice_Site"), group0);
+disrupt_bmet <- get_mutation_matrix(mut.sel, c("Nonsense_Mutation", "Frame_Shift_Del", "Frame_Shift_Ins", "Splice_Site"), group1);
 
 rowSums(missense_bmet)
 rowSums(nfsindel_bmet)
@@ -111,8 +116,8 @@ col <- c(
 	missense = "#11C9A7",
 	nfsindel = "#D156AC",
 	disrupt = "#FF9772",
-	amp = "#2D73D3",
-	del = "#C34A37"
+	amp = "#C34A37",
+	del = "#2D73D3"
 );
 
 # we can only select one sample here...
