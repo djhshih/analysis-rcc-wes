@@ -4,28 +4,26 @@ library(ComplexHeatmap)
 library(RColorBrewer)
 library(circlize)
 
-#pheno0 <- qread("../annot/rcc-wes_sample-info_stage0.tsv");
 pheno0 <- qread("../annot/rcc-wes_sample-info_stage2.tsv");
 
+#mut <- qread("../funcotator/rcc-wes_mut_w-matched-normal.pq");
+mut <- qread("../funcotator/rcc-wes_maf.pq");
 
-mut <- qread("../funcotator/rcc-wes_mut_w-matched-normal.pq");
-
-out.fn <- filename("rcc-wes", tag=c("mut", "wmn"), date=NA);
+#out.fn <- filename("rcc-wes", tag=c("mut", "wmn"), date=NA);
+out.fn <- filename("rcc-wes", tag=c("maf"), date=NA);
 
 genes.tcga <- c("VHL", "PBRM1", "SETD2", "KDM5C", "BAP1", "PTEN", "MTOR", "TP53", "PIK3CA");
-genes.add <- c("PLEC", "CSMD3", "CHD7", "ITPR2", "RYR1", "SF3B1");
+genes.add <- NULL;
+#genes.add <- c("PLEC", "CSMD3", "CHD7", "ITPR2", "RYR1", "SF3B1");
 
 genes <- c(genes.tcga, genes.add);
 
-ith <- function(xs, i) {
-	unlist(lapply(xs, function(x) x[i]))
-}
 
 mut.sel <- filter(mut, Hugo_Symbol %in% genes);
 mut.sel$gene <- factor(mut.sel$Hugo_Symbol, genes);
 
 mut.sel <- left_join(mut.sel, 
-	select(pheno, Tumor_Sample_Barcode=sample_id, patient_id, sample_type), 
+	select(pheno0, Tumor_Sample_Barcode=sample_id, patient_id, sample_type), 
 	by="Tumor_Sample_Barcode"
 );
 
@@ -71,6 +69,7 @@ rowSums(missense_bmet)
 rowSums(nfsindel_bmet)
 rowSums(disrupt_bmet)
 
+# ---
 
 mats <- list(
 	missense = missense_bmet,
@@ -81,24 +80,30 @@ mats <- list(
 );
 
 col <- c(
-	background = "#CCCCCC",
-	missense = "#009000",
-	nfsindel = "orange3",
-	disrupt = "purple",
-	amp = "red2",
-	del = "royalblue2"
+	background = "#EEEEEE",
+	missense = "#11C9A7",
+	nfsindel = "#D156AC",
+	disrupt = "#FF9772",
+	amp = "#2D73D3",
+	del = "#C34A37"
 );
 
-#exac.pop.cols <- brewer.pal(7, "Set1");
-#names(exac.pop.cols) <- c("FIN", "EAS", "AFR", "AMR", "NFE", "SAS", "OTH");
+# we can only select one sample here...
+pheno0.bm <- filter(pheno0, sample_type == "brain met");
+pheno <- pheno0.bm[match(patients, pheno0.bm$patient_id), ];
 
-pheno <- pheno0[match(patients, pheno0$patient_id), ];
+# purple #835FC3
+# violet #D75DB2
+# pink #FF6F92
+# orange #FF9772
+# yellow-orange #FFC760
+# pale yellow #FAF870
 
 ha <- HeatmapAnnotation(
 	df = as.data.frame(select(pheno, center, specimen_material)),
 	col = list(
-		center = c(EMR="plum", HCTP="plum2", MDA="plum4"),
-		specimen_material = c(FFPE="goldenrod", frozen="goldenrod4")
+		center = c(EMR="#A689CC", HCTP="#E37b94", MDA="#FCEAFF"),
+		specimen_material = c(FFPE="#FFC760", frozen="#FAF870")
 	),
 	gap = unit(0.5, "mm"),
 	show_annotation_name = TRUE
@@ -126,9 +131,7 @@ ht <- oncoPrint(mats,
 	col = col
 );
 
-filter(mut, Hugo_Symbol == "PCDHGA2")
-
-pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=4, height=5);
+pdf(file = tag(out.fn, c("comut", "bm"), ext="pdf"), width=7, height=5);
 draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom");
 dev.off();
 

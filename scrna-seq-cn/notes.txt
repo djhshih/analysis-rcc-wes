@@ -1,0 +1,11 @@
+MDA_4_BMF looks interesting
+
+MDA_21_BMF and MDA_21_KTF look interesting
+
+MDA_15_BMF and MDA_15_ECMF look interesting
+
+---
+
+MDA_2_BMF looks monoclonal and does not have 8q gain
+
+All other candidates either don't have scRNA-seq or have too little tumor purity in DNA sample
