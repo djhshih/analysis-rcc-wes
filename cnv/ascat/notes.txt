@@ -1,0 +1,6 @@
+ASCAT results indicate that MDA_35_KTF is tetraploidy with only 1 copy of 1p, 3p, 8p and 14q.
+However, this would mean that this tumour lost 1p, 3p, 8p, and 14q, then genome doubled, and then lost 1p, 3p, 8p, and 14q again.
+An alternative evolutionary path is genome doubling, followed by loss of exactly 3 copies of 1p, 3p, 8p, and 14q.
+Neither of these evolutionary paths seem very plausible.
+
+The more likely copy-number state is diploid with 1 copy loss of 1p, 3p, 8p, and 14q.
