@@ -84,5 +84,5 @@ run_ascat_unmatched <- function(sample.id) {
 
 #run_ascat_unmatched("MDA_35_KTF");
 
-with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
+with(pheno.f, mcmapply(run_ascat_unmatched, sample_id));
 
