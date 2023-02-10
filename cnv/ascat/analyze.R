@@ -1,9 +1,15 @@
 library(ASCAT)
 library(io)
 library(GenomicRanges)
+library(parallel)
 
-sample.id <- "MDA_35_KTF";
-normal.id <- "MDA_35_KNF";
+options(mc.cores=8);
+
+genome <- "hg38";
+
+pheno <- qread("../../annot/rcc-wes_sample-info_stage1.tsv");
+
+pheno.f <- dplyr::filter(pheno, !is.na(normal_id));
 
 df_to_gr <- function(d) {
 	if (!is.null(d$start) && !is.null(d$end)) {
@@ -42,43 +48,64 @@ prepare_data <- function(cr.fn, het.fn, out.logr.fn, out.baf.fn, min.alt=10) {
 	write.table(t.baf, out.baf.fn, sep="\t", col.names=TRUE, row.names=TRUE, quote=FALSE);
 }
 
-cr.fn <- sprintf("../counts/%s.denoisedCR.tsv", sample.id);
-het.fn <- sprintf("../model/%s.hets.tsv", sample.id);
+run_ascat <- function(sample.id, normal.id) {
 
-prepare_data(
-	sprintf("../counts/%s.denoisedCR.tsv", sample.id),
-	sprintf("../model/%s.hets.tsv", sample.id), 
-	"tumor-logr.tsv", "tumor-baf.tsv"
-);
+	message(sample.id);
 
-prepare_data(
-	sprintf("../counts/%s.denoisedCR.tsv", normal.id),
-	sprintf("../model/%s.hets.tsv", normal.id), 
-	"normal-logr.tsv", "normal-baf.tsv"
-);
+	out.fn <- filename(sample.id, path=sample.id, date=NA);
+	make_path(out.fn);
 
-# sanity check that all data have same coordinates
+	cr.fn <- sprintf("../counts/%s.denoisedCR.tsv", sample.id);
+	het.fn <- sprintf("../model/%s.hets.tsv", sample.id);
 
-tumour.logr <- qread("tumor-logr.tsv");
-tumour.baf <- qread("tumor-baf.tsv");
-normal.logr <- qread("normal-logr.tsv");
-normal.baf <- qread("normal-baf.tsv");
+	t.lr.fn <- tag(out.fn, ext=c("tumor-logr", "tsv"));
+	t.baf.fn <- tag(out.fn, ext=c("tumour-baf", "tsv"));
 
-all(tumour.logr$position == tumour.baf$position)
-all(tumour.logr$position == normal.logr$position)
-all(tumour.baf$position == normal.baf$position)
+	n.lr.fn <- tag(out.fn, ext=c("normal-logr", "tsv"));
+	n.baf.fn <- tag(out.fn, ext=c("normal-baf", "tsv"));
 
-# ascat has functions for preparing input from sequencing data
-# ascat.prepareHTS
-# ascat.getBAFsAndLogRs
-# ascat.synchroniseFiles
+	prepare_data(
+		sprintf("../counts/%s.denoisedCR.tsv", sample.id),
+		sprintf("../model/%s.hets.tsv", sample.id),
+		t.lr.fn,
+		t.baf.fn
+	);
 
-bc <- ascat.loadData("tumor-logr.tsv", "tumor-baf.tsv", "normal-logr.tsv", "normal-baf.tsv", genomeVersion="hg38");
-ascat.plotRawData(bc);
-bc <- ascat.aspcf(bc);
-ascat.plotSegmentedData(bc);
-out <- ascat.runAscat(bc);
+	prepare_data(
+		sprintf("../counts/%s.denoisedCR.tsv", normal.id),
+		sprintf("../model/%s.hets.tsv", normal.id), 
+		n.lr.fn,
+		n.baf.fn
+	);
 
-qwrite(bc, "ascat-bc.rds");
-qwrite(out, "ascat.rds");
+	# sanity check that all data have same coordinates
+
+	# tumour.logr <- qread(t.lr.fn);
+	# tumour.baf <- qread(t.baf.fn);
+	# normal.logr <- qread(n.lr.fn);
+	# normal.baf <- qread("n.baf.fn);
+
+	# all(tumour.logr$position == tumour.baf$position)
+	# all(tumour.logr$position == normal.logr$position)
+	# all(tumour.baf$position == normal.baf$position)
+
+	# ascat has functions for preparing input from sequencing data
+	# ascat.prepareHTS
+	# ascat.getBAFsAndLogRs
+	# ascat.synchroniseFiles
+
+	bc <- ascat.loadData(t.lr.fn, t.baf.fn, n.lr.fn, n.baf.fn, genomeVersion=genome);
+	bc$samples <- sample.id;
+	ascat.plotRawData(bc, img.dir=sample.id);
+	bc <- ascat.aspcf(bc, out.dir=sample.id);
+	ascat.plotSegmentedData(bc, img.dir=sample.id);
+	out <- ascat.runAscat(bc, img.dir=sample.id);
+
+	qwrite(out, tag(out.fn, ext=c("ascat", "rds")));
+
+}
+
+#run_ascat("MDA_35_KTF", "MDA_35_KNF");
+
+with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
 
