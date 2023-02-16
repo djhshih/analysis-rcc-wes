@@ -13,7 +13,7 @@ ascat.optParams <- function(d) {
 				rho = as.numeric(colnames(d)[j])
 				
 				nropt = nropt + 1
-				optima[[nropt]] = list(psi = psi, rho = rho);
+				optima[[nropt]] = list(psi = psi, rho = rho, distance = m);
 			}
 		}
 	}
@@ -42,6 +42,7 @@ ascat.minEv <- function(bc, out, img.dir=".") {
 	}));
 
 	d <- data.frame(do.call(rbind, lapply(params, unlist)), ediv = eds);
+	d$gfit <- unlist(lapply(outs, function(out) out$goodnessOfFit));
 	write.table(d, file.path(img.dir, paste0(bc$samples, ".ediv.tsv")),
 		row.names=FALSE, quote=FALSE);
 

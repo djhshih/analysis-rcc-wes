@@ -101,7 +101,7 @@ run_ascat <- function(sample.id, normal.id) {
 	qwrite(out, tag(out.fn, ext=c("ascat", "rds")));
 }
 
-run_ascat("MDA_33_KT", "MDA_33_KN");
+#run_ascat("MDA_33_KT", "MDA_33_KN");
 
 res <- with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
 
