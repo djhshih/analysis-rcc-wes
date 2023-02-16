@@ -3,6 +3,8 @@ library(io)
 library(GenomicRanges)
 library(parallel)
 
+source("../ascat/ascat.R");
+
 options(mc.cores=8);
 
 genome <- "hg38";
@@ -77,6 +79,7 @@ run_ascat_unmatched <- function(sample.id) {
 	bc <- ascat.aspcf(bc, ascat.gg=gg, out.dir=sample.id);
 	ascat.plotSegmentedData(bc, img.dir=sample.id);
 	out <- ascat.runAscat(bc, img.dir=sample.id);
+	out <- ascat.minEv(bc, out, img.dir=sample.id);
 
 	qwrite(out, tag(out.fn, ext=c("ascat", "rds")));
 
@@ -84,5 +87,5 @@ run_ascat_unmatched <- function(sample.id) {
 
 #run_ascat_unmatched("MDA_35_KTF");
 
-with(pheno.f, mcmapply(run_ascat_unmatched, sample_id));
+res <- with(pheno.f, mcmapply(run_ascat_unmatched, sample_id));
 

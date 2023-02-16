@@ -90,25 +90,18 @@ run_ascat <- function(sample.id, normal.id) {
 	# all(tumour.logr$position == normal.logr$position)
 	# all(tumour.baf$position == normal.baf$position)
 
-	# ascat has functions for preparing input from sequencing data
-	# ascat.prepareHTS
-	# ascat.getBAFsAndLogRs
-	# ascat.synchroniseFiles
-
 	bc <- ascat.loadData(t.lr.fn, t.baf.fn, n.lr.fn, n.baf.fn, genomeVersion=genome);
 	bc$samples <- sample.id;
 	ascat.plotRawData(bc, img.dir=sample.id);
 	bc <- ascat.aspcf(bc, out.dir=sample.id);
 	ascat.plotSegmentedData(bc, img.dir=sample.id);
 	out <- ascat.runAscat(bc, img.dir=sample.id);
+	out <- ascat.minEv(bc, out, img.dir=sample.id);
 
 	qwrite(out, tag(out.fn, ext=c("ascat", "rds")));
-
 }
 
-#run_ascat("MDA_33_KT", "MDA_33_KN");
-#out <- qread("MDA_33_KT/MDA_33_KT.ascat.rds");
-#ascat.optParams(out$distance_matrix[[1]])
+run_ascat("MDA_33_KT", "MDA_33_KN");
 
-with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
+res <- with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
 

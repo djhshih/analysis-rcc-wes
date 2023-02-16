@@ -13,9 +13,71 @@ ascat.optParams <- function(d) {
 				rho = as.numeric(colnames(d)[j])
 				
 				nropt = nropt + 1
-				optima[[nropt]] = c(psi, rho);
+				optima[[nropt]] = list(psi = psi, rho = rho);
 			}
 		}
 	}
 	optima
 }
+
+#' @params out  object from ascat.runAscat
+#' @returns ascat.runAscat result with min evolutionary divergence
+ascat.minEv <- function(bc, out, img.dir=".") {
+	params <- ascat.optParams(out$distance_matrix[[1]]);
+
+	outs <- mapply(
+		function(param, i) {
+			out.dir <- file.path(img.dir, sprintf("param%d/", i));
+			make_path(out.dir);
+			ascat.runAscat(bc, img.dir=out.dir,
+				rho_manual = param$rho, psi_manual = param$psi
+			)
+		},
+		params, 1:length(params),
+		SIMPLIFY = FALSE
+	);
+
+	eds <- unlist(lapply(outs, function(out) {
+		edivergence(with(out$segments, c(nMajor, nMinor)))
+	}));
+
+	d <- data.frame(do.call(rbind, lapply(params, unlist)), ediv = eds);
+	write.table(d, file.path(img.dir, paste0(bc$samples, ".ediv.tsv")),
+		row.names=FALSE, quote=FALSE);
+
+	idx <- which.min(eds);
+
+	dest <- file.path(img.dir, "best");
+	file.remove(dest);
+	file.symlink(sprintf("param%d", idx), dest);
+
+	outs[[idx]]
+}
+
+b1 <- function(x) {
+	ifelse(x == 1, 1, floor(x / 2));
+}
+
+b2 <- function(x) {
+	ifelse(x == 3, 2,
+		ifelse(x == 1, 1, floor(x / 2))
+	)
+}
+
+edivergence <- function(x, s=NULL) {
+	if (is.null(s)) {
+		s <- rep(1, length(x));
+	}
+
+	# calculate divergences based on different assumptions
+	# assuming 0 genome doubling
+	d0 <- sum(abs(x - s));
+	# assuming 1 genome doubling
+	d1 <- sum(abs(b1(x) - s)) + sum(abs(x - 2*b1(x))) + 1;
+	# assuming 2 genome doubling
+	v <- b2(x);  u <- b1(v);
+	d2 <- sum(abs(u - v)) + sum(abs(2*u - v)) + sum(abs(x - 2*v)) + 2;
+
+	min(d0, d1, d2)
+}
+
