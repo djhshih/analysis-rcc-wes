@@ -76,7 +76,7 @@ edivergence <- function(x, s=NULL) {
 	d1 <- sum(abs(b1(x) - s)) + sum(abs(x - 2*b1(x))) + 1;
 	# assuming 2 genome doubling
 	v <- b2(x);  u <- b1(v);
-	d2 <- sum(abs(u - v)) + sum(abs(2*u - v)) + sum(abs(x - 2*v)) + 2;
+	d2 <- sum(abs(u - s)) + sum(abs(2*u - v)) + sum(abs(x - 2*v)) + 2;
 
 	min(d0, d1, d2)
 }
