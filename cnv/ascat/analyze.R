@@ -2,6 +2,7 @@ library(ASCAT)
 library(io)
 library(GenomicRanges)
 library(parallel)
+source("ascat.R")
 
 options(mc.cores=8);
 
@@ -105,7 +106,9 @@ run_ascat <- function(sample.id, normal.id) {
 
 }
 
-#run_ascat("MDA_35_KTF", "MDA_35_KNF");
+#run_ascat("MDA_33_KT", "MDA_33_KN");
+#out <- qread("MDA_33_KT/MDA_33_KT.ascat.rds");
+#ascat.optParams(out$distance_matrix[[1]])
 
 with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
 
