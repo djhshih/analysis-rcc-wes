@@ -22,12 +22,13 @@ ascat.optParams <- function(d) {
 
 #' @params out  object from ascat.runAscat
 #' @returns ascat.runAscat result with min evolutionary divergence
-ascat.minEv <- function(bc, out, img.dir=".") {
+ascat.minEv <- function(bc, out, img.dir=".", gof.tol=1) {
 	params <- ascat.optParams(out$distance_matrix[[1]]);
 
 	outs <- mapply(
 		function(param, i) {
 			out.dir <- file.path(img.dir, sprintf("param%d/", i));
+			message(out.dir);
 			make_path(out.dir);
 			ascat.runAscat(bc, img.dir=out.dir,
 				rho_manual = param$rho, psi_manual = param$psi
@@ -37,22 +38,31 @@ ascat.minEv <- function(bc, out, img.dir=".") {
 		SIMPLIFY = FALSE
 	);
 
+	# only consider solutions with a goodness of fit that is close to the best
+	gofs <- unlist(lapply(outs, function(out) out$goodnessOfFit));
+	gof.best <- max(gofs);
+	idx <- gofs >= gof.best - gof.tol;
+
 	eds <- unlist(lapply(outs, function(out) {
 		edivergence(with(out$segments, c(nMajor, nMinor)))
 	}));
+	eds[!idx] <- NA;
+
+	minev.idx <- which.min(eds);
 
 	d <- data.frame(do.call(rbind, lapply(params, unlist)), ediv = eds);
 	d$gfit <- unlist(lapply(outs, function(out) out$goodnessOfFit));
+	d$selected <- NA;
+	d$selected[out$goodnessOfFit == d$gfit] <- "ASCAT";
+	d$selected[minev.idx] <- "minEv";
 	write.table(d, file.path(img.dir, paste0(bc$samples, ".ediv.tsv")),
 		row.names=FALSE, quote=FALSE);
 
-	idx <- which.min(eds);
-
 	dest <- file.path(img.dir, "best");
 	file.remove(dest);
-	file.symlink(sprintf("param%d", idx), dest);
+	file.symlink(sprintf("param%d", minev.idx), dest);
 
-	outs[[idx]]
+	outs[[minev.idx]]
 }
 
 # round x to the nearest even number
