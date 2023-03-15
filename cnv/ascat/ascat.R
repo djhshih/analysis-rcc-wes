@@ -52,9 +52,10 @@ ascat.minEv <- function(bc, out, img.dir=".", gof.tol=1) {
 
 	d <- data.frame(do.call(rbind, lapply(params, unlist)), ediv = eds);
 	d$gfit <- unlist(lapply(outs, function(out) out$goodnessOfFit));
-	d$selected <- NA;
-	d$selected[which.min(abs(out$goodnessOfFit - d$gfit))] <- "ASCAT";
-	d$selected[minev.idx] <- "minEv";
+	d$ascat <- 0;
+	d$ascat[which.min(abs(out$goodnessOfFit - d$gfit))] <- 1;
+	d$minev <- 0;
+	d$minev[minev.idx] <- 1;
 	write.table(d, file.path(img.dir, paste0(bc$samples, ".ediv.tsv")),
 		row.names=FALSE, quote=FALSE);
 

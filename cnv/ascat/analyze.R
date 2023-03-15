@@ -103,6 +103,7 @@ run_ascat <- function(sample.id, normal.id) {
 
 #run_ascat("MDA_33_KT", "MDA_33_KN");
 #run_ascat("MDA_15_ECMF", "MDA_15_ECMNF");
+#run_ascat("HCTP_16_BM", "HCTP_16_KN");
 
 res <- with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
 
