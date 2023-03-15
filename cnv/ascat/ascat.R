@@ -55,17 +55,23 @@ ascat.minEv <- function(bc, out, img.dir=".") {
 	outs[[idx]]
 }
 
+# round x to the nearest even number
+even <- function(x) {
+	fl <- floor(x);
+	ifelse(fl %% 2 == 0, fl, ceiling(x))
+}
+
 b1 <- function(x) {
-	ifelse(x == 1, 1, floor(x / 2));
+	ifelse(x == 1, 1, floor(x / 2))
 }
 
 b2 <- function(x) {
-	ifelse(x == 3, 2,
-		ifelse(x == 1, 1, floor(x / 2))
-	)
+	ifelse(x == 1, 1, even(x / 2))
 }
 
-edivergence <- function(x, s=NULL) {
+# @param s       starting state
+# @param cost.d  cost of whole genome duplication
+edivergence <- function(x, s = NULL, cost.d = 5) {
 	if (is.null(s)) {
 		s <- rep(1, length(x));
 	}
@@ -74,10 +80,10 @@ edivergence <- function(x, s=NULL) {
 	# assuming 0 genome doubling
 	d0 <- sum(abs(x - s));
 	# assuming 1 genome doubling
-	d1 <- sum(abs(b1(x) - s)) + sum(abs(x - 2*b1(x))) + 1;
+	d1 <- sum(abs(b1(x) - s)) + sum(abs(x - 2*b1(x))) + cost.d;
 	# assuming 2 genome doubling
 	v <- b2(x);  u <- b1(v);
-	d2 <- sum(abs(u - s)) + sum(abs(2*u - v)) + sum(abs(x - 2*v)) + 2;
+	d2 <- sum(abs(u - s)) + sum(abs(2*u - v)) + sum(abs(x - 2*v)) + 2*cost.d;
 
 	min(d0, d1, d2)
 }
