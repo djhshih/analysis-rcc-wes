@@ -54,9 +54,9 @@ MDA_42_BMF	pass	modest purity, many fragments
 MDA_43_BMF	pass	low purity
 MDA_43_KNF	pass	normal
 MDA_43_KTF	pass	low purity
-MDA_44_BM	pass	very low purity
+MDA_44_BM	fail	very low purity
 MDA_44_KN	pass	normal, unreliable BAF
-MDA_44_KT	pass	low purity
+MDA_44_KT	fail	low purity
 MDA_48_BMF	pass	low purity
 MDA_48_ECMF	fail	no purity
 MDA_48_ECMNF	pass	normal
