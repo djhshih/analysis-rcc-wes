@@ -49,7 +49,7 @@ prepare_data <- function(cr.fn, het.fn, out.logr.fn, out.baf.fn, min.alt=10) {
 	write.table(t.baf, out.baf.fn, sep="\t", col.names=TRUE, row.names=TRUE, quote=FALSE);
 }
 
-run_ascat <- function(sample.id, normal.id) {
+run_ascat <- function(sample.id, normal.id, ...) {
 
 	message(sample.id);
 
@@ -96,14 +96,25 @@ run_ascat <- function(sample.id, normal.id) {
 	bc <- ascat.aspcf(bc, out.dir=sample.id);
 	ascat.plotSegmentedData(bc, img.dir=sample.id);
 	out <- ascat.runAscat(bc, img.dir=sample.id);
-	out <- ascat.minEv(bc, out, img.dir=sample.id);
+	out <- ascat.minEv(bc, out, img.dir=sample.id, ...);
 
 	qwrite(out, tag(out.fn, ext=c("ascat", "rds")));
 }
 
-#run_ascat("MDA_33_KT", "MDA_33_KN");
-#run_ascat("MDA_15_ECMF", "MDA_15_ECMNF");
-#run_ascat("HCTP_16_BM", "HCTP_16_KN");
+# amplicon
+#run_ascat("MDA_2_BMF", "MDA_2_ECMN");
+#x <- qread("MDA_2_BMF/MDA_2_BMF.ascat.rds");
 
-res <- with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
+# amplicon
+#run_ascat("MDA_7_KTF", "MDA_7_KNF");
+#x <- qread("MDA_7_KTF/MDA_7_KTF.ascat.rds");
+
+#run_ascat("MDA_58_BMF", "MDA_58_ECMNF");
+#x <- qread("MDA_58_BMF/MDA_58_BMF.ascat.rds");
+
+#res <- with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
+
+# override solution
+run_ascat("MDA_41_BMF", "MDA_41_KNF", min_rho=0.2);
+x <- qread("MDA_41_BMF/MDA_41_BMF.ascat.rds");
 

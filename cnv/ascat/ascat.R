@@ -1,5 +1,5 @@
 #' @params d distance matrix
-ascat.optParams <- function(d) {
+ascat.optParams <- function(d, min_psi=1.5, max_psi=5.5, min_rho=0.1, max_rho=1.05) {
 	nropt = 0
 	optima = list()
   
@@ -11,9 +11,11 @@ ascat.optParams <- function(d) {
 			if(min(seld) > m) {
 				psi = as.numeric(rownames(d)[i])
 				rho = as.numeric(colnames(d)[j])
-				
-				nropt = nropt + 1
-				optima[[nropt]] = list(psi = psi, rho = rho, distance = m);
+
+				if (psi >= min_psi && psi <= max_psi && rho >= min_rho && rho <= max_rho) {
+					nropt = nropt + 1
+					optima[[nropt]] = list(psi = psi, rho = rho, distance = m);
+				}
 			}
 		}
 	}
@@ -22,8 +24,8 @@ ascat.optParams <- function(d) {
 
 #' @params out  object from ascat.runAscat
 #' @returns ascat.runAscat result with min evolutionary divergence
-ascat.minEv <- function(bc, out, img.dir=".", gof.tol=1) {
-	params <- ascat.optParams(out$distance_matrix[[1]]);
+ascat.minEv <- function(bc, out, img.dir=".", gof.tol=1, ...) {
+	params <- ascat.optParams(out$distance_matrix[[1]], ...);
 
 	outs <- mapply(
 		function(param, i) {
@@ -44,7 +46,7 @@ ascat.minEv <- function(bc, out, img.dir=".", gof.tol=1) {
 	idx <- gofs >= gof.best - gof.tol;
 
 	eds <- unlist(lapply(outs, function(out) {
-		edivergence(with(out$segments, c(nMajor, nMinor)))
+		edivergence(with(filter_seg(out$segments), c(nMajor, nMinor)))
 	}));
 	eds[!idx] <- NA;
 
@@ -78,6 +80,12 @@ b1 <- function(x) {
 
 b2 <- function(x) {
 	ifelse(x == 1, 1, even(x / 2))
+}
+
+# columns  1: sample, 2: chromosome, 3: start, 4: end
+filter_seg <- function(seg, len.cut = 5e6) {
+	lens <- seg[,4] - seg[,3] + 1;
+	seg[lens > len.cut, ]
 }
 
 # @param s       starting state

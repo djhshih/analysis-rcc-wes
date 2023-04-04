@@ -89,3 +89,7 @@ run_ascat_unmatched <- function(sample.id) {
 
 res <- with(pheno.f, mcmapply(run_ascat_unmatched, sample_id));
 
+# override solution
+run_ascat("MDA_41_BMF", "MDA_41_KNF", min_rho=0.2);
+x <- qread("MDA_41_BMF/MDA_41_BMF.ascat.rds");
+

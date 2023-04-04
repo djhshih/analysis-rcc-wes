@@ -25,6 +25,10 @@ segs.raw <- lapply(ascats, function(x) x$segments_raw);
 pheno2 <- left_join(select(pheno, sample_id, patient_id), d, by="sample_id");
 pheno2[order(pheno2$patient_id), ]
 
+# NB The following pairs have very different CN profiles:
+#    HCTP_1_BM and HCTP_1_KT
+#    MDA_15_BMF and MDA_15_ECMF
+
 qwrite(segs, "rcc-wes_ascat_seg.rds");
 qwrite(segs.raw, "rcc-wes_ascat_seg-raw.rds");
 qwrite(d, "rcc-wes_ascat.tsv");
