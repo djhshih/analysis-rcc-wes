@@ -112,9 +112,22 @@ run_ascat <- function(sample.id, normal.id, ...) {
 #run_ascat("MDA_58_BMF", "MDA_58_ECMNF");
 #x <- qread("MDA_58_BMF/MDA_58_BMF.ascat.rds");
 
-#res <- with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
+#run_ascat("MDA_58_BMF", "MDA_58_ECMNF");
+#x <- qread("MDA_58_BMF/MDA_58_BMF.ascat.rds");
+
+#run_ascat("MDA_43_BMF", "MDA_43_KNF");
+#x <- qread("MDA_43_BMF/MDA_43_BMF.ascat.rds");
+
+
+res <- with(pheno.f, mcmapply(run_ascat, sample_id, normal_id));
 
 # override solution
 run_ascat("MDA_41_BMF", "MDA_41_KNF", min_rho=0.2);
 x <- qread("MDA_41_BMF/MDA_41_BMF.ascat.rds");
+
+run_ascat("MDA_43_KTF", "MDA_43_KNF", min_rho=0.2);
+x <- qread("MDA_43_KTF/MDA_43_KTF.ascat.rds");
+
+run_ascat("MDA_24_BMF", "MDA_24_KNF", max_rho=0.9);
+x <- qread("MDA_24_BMF/MDA_24_BMF.ascat.rds");
 

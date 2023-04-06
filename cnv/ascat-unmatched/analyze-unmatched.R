@@ -50,7 +50,7 @@ prepare_data <- function(cr.fn, het.fn, out.logr.fn, out.baf.fn, min.alt=10) {
 	write.table(t.baf, out.baf.fn, sep="\t", col.names=TRUE, row.names=TRUE, quote=FALSE);
 }
 
-run_ascat_unmatched <- function(sample.id) {
+run_ascat_unmatched <- function(sample.id, ...) {
 
 	message(sample.id);
 
@@ -79,17 +79,26 @@ run_ascat_unmatched <- function(sample.id) {
 	bc <- ascat.aspcf(bc, ascat.gg=gg, out.dir=sample.id);
 	ascat.plotSegmentedData(bc, img.dir=sample.id);
 	out <- ascat.runAscat(bc, img.dir=sample.id);
-	out <- ascat.minEv(bc, out, img.dir=sample.id);
+	out <- ascat.minEv(bc, out, img.dir=sample.id, ...);
 
 	qwrite(out, tag(out.fn, ext=c("ascat", "rds")));
 
 }
 
-#run_ascat_unmatched("MDA_35_KTF");
+#run_ascat_unmatched("MDA_63_KT");
+#x <- qread("MDA_63_KT/MDA_63_KT.ascat.rds");
+
 
 res <- with(pheno.f, mcmapply(run_ascat_unmatched, sample_id));
 
-# override solution
-run_ascat("MDA_41_BMF", "MDA_41_KNF", min_rho=0.2);
+# override solutions
+
+run_ascat_unmatched("MDA_41_BMF", min_rho=0.2, max_psi=5.0);
 x <- qread("MDA_41_BMF/MDA_41_BMF.ascat.rds");
+
+run_ascat_unmatched("MDA_40_BM", max_rho=0.9);
+x <- qread("MDA_40_BM/MDA_40_BM.ascat.rds");
+
+run_ascat_unmatched("MDA_43_KTF", min_rho=0.2);
+x <- qread("MDA_43_KTF/MDA_43_KTF.ascat.rds");
 

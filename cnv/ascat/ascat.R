@@ -1,5 +1,5 @@
 #' @params d distance matrix
-ascat.optParams <- function(d, min_psi=1.5, max_psi=5.5, min_rho=0.1, max_rho=1.05) {
+ascat.optParams <- function(d, min_psi=1.5, max_psi=5.3, min_rho=0.1, max_rho=1.05) {
 	nropt = 0
 	optima = list()
   
