@@ -1,5 +1,5 @@
 
-all: msk_impact_2017 msk_access_2021 msk_met_2021 tccga_kirc_2018
+all: msk_impact_2017 msk_access_2021 msk_met_2021 kirc_tcga_pan_can_atlas_2018
 	
 
 msk_impact_2017:

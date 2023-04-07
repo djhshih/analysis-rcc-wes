@@ -36,7 +36,7 @@ segs.lgr <- mapply(
 		s <- seg$nAraw + seg$nBraw;
 		#s <- seg$nMajor + seg$nMinor;
 		# lower bound by 0.01 to avoid NaN after log transformation
-		seg$log_r <- log2(pmax(s / ploidy, 0.01));
+		seg$logr <- log2(pmax(s / ploidy, 0.01));
 		seg
 	},
 	segs.raw, d$ploidy, d$purity,
@@ -65,5 +65,5 @@ seg.lgr.f <- seg.lgr[seg.lgr$sample %in% samples.pass, ];
 
 qwrite(seg.lgr.f, "rcc-wes_ascat-unmatched.lgr.seg");
 qwrite(segs.raw, "rcc-wes_ascat-unmatched_seg-raw.rds");
-qwrite(d, "rcc-wes_ascat-umatched_stats.tsv");
+qwrite(d, "rcc-wes_ascat-unmatched_stats.tsv");
 
