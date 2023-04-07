@@ -50,7 +50,7 @@ seg.lgr.f <- seg.lgr[seg.lgr$sample %in% samples.pass, ];
 #    HCTP_1_BM and HCTP_1_KT
 #    MDA_15_BMF and MDA_15_ECMF
 
-qwrite(seg.lgr.f, "rcc-wes_ascat.lgr.rds");
+qwrite(seg.lgr.f, "rcc-wes_ascat.lgr.seg");
 qwrite(segs.raw, "rcc-wes_ascat_seg-raw.rds");
 qwrite(d, "rcc-wes_ascat.tsv");
 
