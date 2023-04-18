@@ -2,3 +2,5 @@ gpldiff
 cngpld
 cnvpan
 copynumber
+rtracklayer
+liftOver
