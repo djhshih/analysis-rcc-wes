@@ -6,7 +6,7 @@ genome <- "hg38";
 
 pheno <- qread("../../annot/rcc-wes_sample-info_stage2.tsv");
 seg0 <- qread("rcc-wes_ascat-unmatched.lgr.seg");
-seg.ref <- qread("../cnvpan/msk/msk-impact-2017_rcc_prim.seg");
+seg.ref <- qread("../cnvpan/msk/msk-impact-2017_rcc_prim_hg38.seg");
 
 samples.bm <- pheno$sample_id[pheno$sample_type == "brain met"];
 
