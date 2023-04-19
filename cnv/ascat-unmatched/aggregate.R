@@ -33,10 +33,10 @@ copy_ratio <- function(s, ploidy, purity) {
 segs.lgr <- mapply(
 	function(seg, ploidy, purity) {
 		# total copy-number state
-		s <- seg$nAraw + seg$nBraw;
-		#s <- seg$nMajor + seg$nMinor;
 		# lower bound by 0.01 to avoid NaN after log transformation
-		seg$logr <- log2(pmax(s / ploidy, 0.01));
+		s <- pmax(seg$nAraw + seg$nBraw, 0.01);
+		#s <- seg$nMajor + seg$nMinor;
+		seg$logr <- log2(s / ploidy);
 		seg
 	},
 	segs.raw, d$ploidy, d$purity,
