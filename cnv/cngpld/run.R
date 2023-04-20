@@ -34,7 +34,9 @@ hist(seg$logr, breaks=600, xlim=c(-3, 3))
 hist(seg.ref$logr, breaks=600, xlim=c(-3, 3))
 
 options(mc.cores=8);
-#fits <- cngpld::compare_segs(seg, seg.ref, genome=genome, cn.res=1000);
+if (!exists("fits")) {
+	fits <- cngpld::compare_segs(seg, seg.ref, genome=genome, cn.res=1000);
+}
 
 # check for failures
 print(which(unlist(lapply(fits$del, function(x) ! is(x$model, "gpldiff")))));
@@ -150,6 +152,7 @@ idx <- with(regions.all, end - start + 1 > 1e6 & abs(ldiff) > 0.20 & fdr < fdr.c
 regions.all$keep <- 0.75;
 regions.all$keep[idx] <- 1.0;
 regions.all$group[!idx] <- "NS";
+regions.all$type[!idx] <- "NS";
 
 # remove the chromosome splitting artifact
 idx <- with(regions.all, chromosome == "8q" & group == "case" & type == "Del");
@@ -162,17 +165,17 @@ regions.all$gene[with(regions.all, chromosome == "9p" & group == "case" & type =
 regions.all$gene[with(regions.all, chromosome == "2q" & group == "case" & type == "Del")] <- "XRCC5/NHEJ1";
 
 qdraw(
-	ggplot(regions.all, aes(x=ldiff, y=fdr, alpha=keep, colour=group, label=gene)) + theme_classic() +
+	ggplot(regions.all, aes(x=ldiff, y=fdr, alpha=keep, colour=type, label=gene)) + theme_classic() +
 		geom_point(show.legend=FALSE) +
 		geom_text_repel(show.legend=FALSE, nudge_y=0.1, nudge_x=0.04) +
 		geom_vline(xintercept=0) +
 		geom_vline(xintercept=c(0.10, -0.10), linetype=3, colour="grey60") +
 		geom_hline(yintercept=fdr.cut, linetype=3, colour="grey60") +
 		scale_y_continuous(trans=revlog_trans(10), sec.axis = dup_axis(name=NULL)) +
-		scale_colour_manual(values=c(control="#0073C2FF", case="#d1a700", NS="#333333FF")) +
+		scale_colour_manual(values=c(Del="#0073C2FF", Amp="firebrick3", NS="#333333FF")) +
 		xlim(-0.8, 0.8) +
 		xlab("latent difference") + ylab("false discovery rate") +
-		annotate("text", label=levels(regions.all$group)[1:2], x=c(-0.7, 0.7), y=0.3)
+		annotate("text", label=c("primary", "brain met"), x=c(-0.7, 0.7), y=0.3)
 	,
 	width = 6, height = 3, 
 	file = insert(pdf.fn, "volcano")
