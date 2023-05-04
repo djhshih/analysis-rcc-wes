@@ -32,6 +32,8 @@ segs.r <- mapply(
 		seg$rescaled_cn <- pmax(rescaled_cn(2^(seg$logr), ploidy, purity), 0.2);
 		seg$logr_raw <- seg$logr;
 		seg$logr <- log2(seg$rescaled_cn / ploidy);
+		# duplicate the rescaled logr for igv, which uses the last column
+		seg$logr_igv <- seg$logr;
 		seg
 	},
 	segs, stats$ploidy, stats$purity,
