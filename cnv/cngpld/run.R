@@ -160,9 +160,15 @@ regions.all <- regions.all[!idx, ];
 
 # annotate genes
 regions.all$gene <- NA;
-regions.all$gene[with(regions.all, chromosome == "12q" & group == "case" & type == "Amp")] <- "MDM2";
-regions.all$gene[with(regions.all, chromosome == "9p" & group == "case" & type == "Del")] <- "CDKN2A/B";
-regions.all$gene[with(regions.all, chromosome == "2q" & group == "case" & type == "Del")] <- "XRCC5/NHEJ1";
+regions.all$gene[
+	with(regions.all, chromosome == "12q" & group == "case" & type == "Amp")
+] <- "12q15";     # MDM2
+regions.all$gene[
+	with(regions.all, chromosome == "9p" & group == "case" & type == "Del")
+] <- "9p21.3";  # CDKN2A/B
+regions.all$gene[
+	with(regions.all, chromosome == "2q" & group == "case" & type == "Del")
+] <- "2q35"; # XRCC5/NHEJ1 ?
 
 qdraw(
 	ggplot(regions.all, aes(x=ldiff, y=fdr, alpha=keep, colour=type, label=gene)) + theme_classic() +
