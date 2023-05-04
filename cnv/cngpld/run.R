@@ -158,6 +158,15 @@ regions.all$type[!idx] <- "NS";
 idx <- with(regions.all, chromosome == "8q" & group == "case" & type == "Del");
 regions.all <- regions.all[!idx, ];
 
+# remove the CNV
+idx <- with(regions.all, chromosome == "1p" & group == "case" & type == "Del");
+regions.all <- regions.all[!idx, ];
+
+# remove duplicated region
+idx <- with(regions.all, chromosome == "9p" & group == "case" & type == "Del" &
+	start_idx == 2 & end_idx == 62);
+regions.all <- regions.all[!idx, ];
+
 # annotate genes
 regions.all$gene <- NA;
 regions.all$gene[
@@ -179,7 +188,7 @@ qdraw(
 		geom_hline(yintercept=fdr.cut, linetype=3, colour="grey60") +
 		scale_y_continuous(trans=revlog_trans(10), sec.axis = dup_axis(name=NULL)) +
 		scale_colour_manual(values=c(Del="#0073C2FF", Amp="firebrick3", NS="#333333FF")) +
-		xlim(-0.8, 0.8) +
+		xlim(-1, 1) +
 		xlab("latent difference") + ylab("false discovery rate") +
 		annotate("text", label=c("primary", "brain met"), x=c(-0.7, 0.7), y=0.3)
 	,
