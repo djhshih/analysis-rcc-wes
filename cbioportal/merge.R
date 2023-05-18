@@ -1,7 +1,7 @@
 library(io)
 library(tidyverse)
 
-out.fn <- filename("data", path="msk_all", date=NA);
+out.fn <- filename("data", path="msk_all_2021", date=NA);
 
 access <- qread("msk_access_2021/data_clinical_sample.txt", type="tsv");
 access$TUMOR_PURITY[access$TUMOR_PURITY %in% c("", "default")] <- NA;
