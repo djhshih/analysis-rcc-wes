@@ -33,39 +33,41 @@ idx.access <- match(samples.common, access$SAMPLE_ID);
 idx.impact <- match(samples.common, impact$SAMPLE_ID);
 idx.met <- match(samples.common, met$SAMPLE_ID);
 
+# ensure that the duplicated samples are the same across tudies
+
 access$CANCER_TYPE[idx.access] == impact$CANCER_TYPE[idx.impact]
 access$CANCER_TYPE[idx.access] == met$CANCER_TYPE[idx.met]
 
 access$SAMPLE_TYPE[idx.access] == impact$SAMPLE_TYPE[idx.impact]
 access$SAMPLE_TYPE[idx.access] == met$SAMPLE_TYPE[idx.met]
 
-coalesce_join <- function(x, y, 
-                              by = NULL, suffix = c(".x", ".y"), 
-                              join = dplyr::full_join, ...) {
-        joined <- join(x, y, by = by, suffix = suffix, ...)
-        # names of desired output
-        cols <- union(names(x), names(y))
-        common_cols <- setdiff(intersect(names(x), names(y)), by)
-        if(length(common_cols) > 0) {
-          # if there are common columns, we need to coalesce them
-          to_coalesce <- names(joined)[!names(joined) %in% cols]
-          suffix_used <- suffix[ifelse(endsWith(to_coalesce, suffix[1]), 1, 2)]
-          # remove suffixes and deduplicate
-          to_coalesce <- unique(substr(
-              to_coalesce, 
-              1, 
-              nchar(to_coalesce) - nchar(suffix_used)
-          ))
-          
-          coalesced <- purrr::map_dfc(to_coalesce, ~dplyr::coalesce(
-              joined[[paste0(.x, suffix[1])]], 
-              joined[[paste0(.x, suffix[2])]]
-          ))
-          names(coalesced) <- to_coalesce
+coalesce_join <- function(
+    x, y, by = NULL, suffix = c(".x", ".y"), join = dplyr::full_join, ...
+) {
+    joined <- join(x, y, by = by, suffix = suffix, ...)
+    # names of desired output
+    cols <- union(names(x), names(y))
+    common_cols <- setdiff(intersect(names(x), names(y)), by)
+    if(length(common_cols) > 0) {
+      # if there are common columns, we need to coalesce them
+      to_coalesce <- names(joined)[!names(joined) %in% cols]
+      suffix_used <- suffix[ifelse(endsWith(to_coalesce, suffix[1]), 1, 2)]
+      # remove suffixes and deduplicate
+      to_coalesce <- unique(substr(
+          to_coalesce, 
+          1, 
+          nchar(to_coalesce) - nchar(suffix_used)
+      ))
+      
+      coalesced <- purrr::map_dfc(to_coalesce, ~dplyr::coalesce(
+          joined[[paste0(.x, suffix[1])]], 
+          joined[[paste0(.x, suffix[2])]]
+      ))
+      names(coalesced) <- to_coalesce
 
-          joined <- dplyr::bind_cols(joined, coalesced)[cols]
-      }
-      return(joined)
+      joined <- dplyr::bind_cols(joined, coalesced)[cols]
+  }
+  return(joined)
 }
 
 # coalescing on tumor purity on the original data failed because
@@ -81,9 +83,36 @@ intersect(colnames(impact), colnames(access))
 table(impact$TUMOR_PURITY)
 table(access$TUMOR_PURITY)
 
-msk <- reduce(list(impact, met, access), coalesce_join, by="SAMPLE_ID");
+msk <- reduce(list(met, access, impact), coalesce_join, by="SAMPLE_ID");
 # duplicated samples
 msk$SAMPLE_ID[which(duplicated(msk$SAMPLE_ID))]
 
-qwrite(msk, insert(out.fn, c("clinical", "sample"), ext="tsv"))
+qwrite(msk, insert(out.fn, c("clinical", "sample"), ext="tsv"));
+
+# ---
+
+seg.met <- qread("msk_met_2021/data_cna_hg19.seg");
+seg.access <- qread("msk_access_2021/data_cna_hg19.seg");
+seg.impact <- qread("msk_impact_2017/data_cna_hg19.seg");
+
+samples.met <- unique(seg.met$ID);
+samples.access <- unique(seg.access$ID);
+samples.impact <- unique(seg.impact$ID);
+
+# in case of duplicates, the order of precedence is:
+# met, access, impact
+
+seg <- seg.met;
+
+samples.add <- setdiff(samples.access, unique(seg$ID));
+seg <- rbind(seg, seg.access[seg.access$ID %in% samples.add, ]);
+
+samples.add <- setdiff(samples.impact, unique(seg$ID));
+seg <- rbind(seg, seg.impact[seg.impact$ID %in% samples.add, ]);
+
+samples <- sort(unique(seg$ID));
+samples.union <- sort(reduce(list(samples.met, samples.access, samples.impact), union));
+stopifnot(samples == samples.union)
+
+qwrite(seg, insert(out.fn, c("cna", "hg19"), ext="seg"));
 
