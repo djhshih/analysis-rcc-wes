@@ -23,17 +23,17 @@ library(filenamer)
 library(dplyr)
 library(cnvpan)
 
-cytoband <- qread("data/ucsc/hg38/cytoBand.rds");
-input.fname <- "../aggr/rcc-wes_cr_qc.seg";
-output.fstem <- "rcc-wes";
+# cytoband <- qread("../../res/ucsc/hg38/cytoBand.rds");
+# input.fname <- "../aggr/rcc-wes_cr_qc.seg";
+# output.fstem <- "rcc-wes";
 
-# cytoband <- qread("data/ucsc/hg19/cytoBand.rds");
+# cytoband <- qread("../../res/ucsc/hg38/cytoBand.rds");
 # input.fname <- "~/projects/r/cngpld/demo/tcga-kirc.seg";
 # output.fstem <- "tcga-kirc";
 
-# cytoband <- qread("data/ucsc/hg19/cytoBand.rds");
-# input.fname <- "msk/msk-impact-2017_rcc_prim.seg";
-# output.fstem <- "msk-impact-2017-rcc-prim";
+cytoband <- qread("../../res/ucsc/hg38/cytoBand.rds");
+input.fname <- "msk/msk-all-2021_rcc_prim.seg";
+output.fstem <- "msk-all-2021-rcc-prim";
 
 state.cut <- 0.2;
 #state.cut <- 0.15;

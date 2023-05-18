@@ -16,10 +16,14 @@ library(cnvpan)
 
 load_all("~/projects/r/cnvpan")
 
-cytoband <- qread("data/ucsc/hg38/cytoBand.rds");
-genesDb.fname <- "data/ucsc/hg38/refGene.db";
+cytoband <- qread("../../res/ucsc/hg38/cytoBand.rds");
+genesDb.fname <- "../../res/ucsc/hg38/refGene.db";
 
-input.fnames <- c(case="rcc-wes_cna.mtx", control="tcga-kirc_cna.mtx", control2="msk-impact-2017-rcc-prim_cna.mtx");
+input.fnames <- c(
+	case = "rcc-wes_cna.mtx",
+	control = "tcga-kirc_cna.mtx",
+	control2 = "msk-all-2021-rcc-prim_cna.mtx"
+);
 
 pheno.case.fname <- "../../annot/rcc-wes_sample-info_stage2.tsv";
 
