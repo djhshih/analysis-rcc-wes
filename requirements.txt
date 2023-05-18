@@ -3,4 +3,5 @@ cngpld
 cnvpan
 copynumber
 rtracklayer
+GenomicRanges
 liftOver
