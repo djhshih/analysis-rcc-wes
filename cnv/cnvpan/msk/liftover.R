@@ -6,7 +6,8 @@ source.genome <- "hg19";
 target.genome <- "hg38"
 chain.fn <- "~/data/ucsc/liftover/hg19ToHg38.over.chain";
 
-in.fn <- as.filename("msk-impact-2017_hg19.seg");
+#in.fn <- as.filename("msk-impact-2017_hg19.seg");
+in.fn <- as.filename("msk-all-2021_hg19.seg");
 out.fn <- insert(in.fn, tag=target.genome, replace=TRUE);
 
 seg <- qread(in.fn);
