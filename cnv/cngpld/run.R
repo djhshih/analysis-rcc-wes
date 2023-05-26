@@ -24,6 +24,8 @@ clean_seg <- function(seg) {
 	colnames(seg)[idx] <- seg.colnames;
 	seg <- seg[seg$chromosome %in% as.character(1:22), ];
 	seg <- seg[seg$nprobes >= 10, ];
+	seg$logr[seg$logr < -5] <- -5;
+	seg$logr[seg$logr >  5] <-  5;
 	seg
 }
 
@@ -34,9 +36,7 @@ hist(seg$logr, breaks=600, xlim=c(-3, 3))
 hist(seg.ref$logr, breaks=600, xlim=c(-3, 3))
 
 options(mc.cores=8);
-if (!exists("fits")) {
-	fits <- cngpld::compare_segs(seg, seg.ref, genome=genome, cn.res=100);
-}
+fits <- cngpld::compare_segs(seg, seg.ref, genome=genome, cn.res=100);
 
 # check for failures
 print(which(unlist(lapply(fits$del, function(x) ! is(x$model, "gpldiff")))));
@@ -52,10 +52,6 @@ if (!is.null(regions.case)) {
 }
 
 qwrite(regions.case.f, insert(out.fn, c("bm", "sig-regions"), ext="csv"));
-
-		with(fits$del[["9p"]],
-			plot(model, data, which=c("response", "latent", "odds"), xlab="position (Mbp)")
-		)
 
 qdraw(
 	{
