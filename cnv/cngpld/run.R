@@ -35,7 +35,7 @@ hist(seg.ref$logr, breaks=600, xlim=c(-3, 3))
 
 options(mc.cores=8);
 if (!exists("fits")) {
-	fits <- cngpld::compare_segs(seg, seg.ref, genome=genome, cn.res=1000);
+	fits <- cngpld::compare_segs(seg, seg.ref, genome=genome, cn.res=100);
 }
 
 # check for failures
@@ -52,6 +52,10 @@ if (!is.null(regions.case)) {
 }
 
 qwrite(regions.case.f, insert(out.fn, c("bm", "sig-regions"), ext="csv"));
+
+		with(fits$del[["9p"]],
+			plot(model, data, which=c("response", "latent", "odds"), xlab="position (Mbp)")
+		)
 
 qdraw(
 	{
@@ -102,6 +106,16 @@ qdraw(
 	},
 	width = 5, height = 10,
 	file = insert(pdf.fn, c("1p-del"))
+)
+
+qdraw(
+	{
+		with(fits$del[["3q"]],    # not significant
+			plot(model, data, which=c("response", "latent", "odds"), xlab="position (Mbp)")
+		)
+	},
+	width = 5, height = 10,
+	file = insert(pdf.fn, c("3q-del"))
 )
 
 qdraw(
