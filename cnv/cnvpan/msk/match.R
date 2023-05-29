@@ -9,7 +9,7 @@ out.fn$tag <- NULL;
 
 seg <- qread(in.fn);
 
-pheno <- phen0;
+pheno <- pheno0;
 
 # ---
 
@@ -52,6 +52,13 @@ idx <- pheno$group == "prim";
 pheno$weight_norm[idx] <- pheno$weight[idx] / sum(pheno$weight[idx], na.rm=TRUE);
 idx <- pheno$group == "bmet";
 pheno$weight_norm[idx] <- pheno$weight[idx] / sum(pheno$weight[idx], na.rm=TRUE);
+
+pheno.w <- select(pheno, sample_id = SAMPLE_ID, weight, weight_norm) %>%
+	filter(weight > 0);
+
+summary(pheno.w$weight)
+
+qwrite(pheno.w, insert(insert(out.fn, ext="tsv", replace=TRUE), tag=c("cem", "weights")));
 
 mean(pheno$weight > 0)
 
