@@ -53,7 +53,7 @@ pheno$weight_norm[idx] <- pheno$weight[idx] / sum(pheno$weight[idx], na.rm=TRUE)
 idx <- pheno$group == "bmet";
 pheno$weight_norm[idx] <- pheno$weight[idx] / sum(pheno$weight[idx], na.rm=TRUE);
 
-pheno.w <- select(pheno, sample_id = SAMPLE_ID, weight, weight_norm) %>%
+pheno.w <- select(pheno, sample_id = SAMPLE_ID, cancer_type = CANCER_TYPE2, group, weight, weight_norm) %>%
 	filter(weight > 0);
 
 summary(pheno.w$weight)

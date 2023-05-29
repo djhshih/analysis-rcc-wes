@@ -116,3 +116,36 @@ stopifnot(samples == samples.union)
 
 qwrite(seg, insert(out.fn, c("cna", "hg19"), ext="seg"));
 
+# ---
+
+cna.access <- qread("msk_access_2021/data_cna.txt", type="mtx");
+cna.met <- qread("msk_met_2021/data_cna.txt", type="mtx");
+cna.impact <- qread("msk_impact_2017/data_cna.txt", type="mtx");
+
+# matricies have different genes
+# ensure that all matrices have the same genes (inserting NA as necessary)
+genes <- sort(reduce(list(rownames(cna.access), rownames(cna.met), rownames(cna.impact)), union));
+cna.access <- cna.access[match(genes, rownames(cna.access)), ];
+cna.met <- cna.met[match(genes, rownames(cna.met)), ];
+cna.impact <- cna.impact[match(genes, rownames(cna.impact)), ];
+
+samples.access <- unique(colnames(cna.access));
+samples.met <- unique(colnames(cna.met));
+samples.impact <- unique(colnames(cna.impact));
+
+cna <- cna.access;
+
+samples.add <- setdiff(samples.met, colnames(cna));
+cna <- cbind(cna, cna.met[, samples.add]);
+
+samples.add <- setdiff(samples.impact, colnames(cna));
+cna <- cbind(cna, cna.impact[, samples.add]);
+
+samples <- sort(unique(colnames(cna)));
+samples.union <- sort(reduce(list(samples.met, samples.access, samples.impact), union));
+stopifnot(samples == samples.union)
+
+rownames(cna) <- genes;
+
+qwrite(cna, insert(out.fn, c("cna", "gene"), ext="mtx"));
+
