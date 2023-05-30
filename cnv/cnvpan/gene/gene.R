@@ -5,7 +5,7 @@ library(ggplot2)
 library(tidyverse)
 
 
-pheno.m <- qread("msk-all-2021_cem_weights.tsv");
+pheno.m <- qread("../msk/msk-all-2021_cem_weights.tsv");
 cna <- qread("../../../cbioportal/msk_all_2021/data_cna_gene.mtx");
 
 out.fn <- filename("cna-freq", tag=c("msk-all"));
@@ -13,9 +13,6 @@ pdf.fn <- insert(out.fn, ext="pdf");
 tsv.fn <- insert(out.fn, ext="tsv");
 
 cna.m <- cna[, match(pheno.m$sample_id, colnames(cna))];
-
-cna.gene <- cna.m[gene, ];
-table(cna.gene, useNA="always")
 
 table(cna["CDKN2A", ], cna["CDKN2B", ], useNA="always")
 table(cna["CDKN2A", ], cna["MTAP", ], useNA="always")
@@ -35,14 +32,14 @@ qwrite(d, insert(tsv.fn, "data"));
 gene <- "CDKN2A"
 d$cna <- d$del_cdkn2a;
 
-#gene <- "CDKN2B"
-#d$cna <- d$del_cdkn2b;
+# gene <- "CDKN2B"
+# d$cna <- d$del_cdkn2b;
 
-#gene <- "MDM2"
-#d$cna <- d$amp_mdm2;
+# gene <- "MDM2"
+# d$cna <- d$amp_mdm2;
 
-#gene <- "MYC"
-#d$cna <- d$amp_myc;
+# gene <- "MYC"
+# d$cna <- d$amp_myc;
 
 table(d$cna)
 
