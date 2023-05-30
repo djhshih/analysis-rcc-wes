@@ -31,9 +31,13 @@ library(cnvpan)
 # input.fname <- "~/projects/r/cngpld/demo/tcga-kirc.seg";
 # output.fstem <- "tcga-kirc";
 
+#cytoband <- qread("../../res/ucsc/hg38/cytoBand.rds");
+#input.fname <- "msk/msk-all-2021_rcc_prim.seg";
+#output.fstem <- "msk-all-2021-rcc-prim";
+
 cytoband <- qread("../../res/ucsc/hg38/cytoBand.rds");
-input.fname <- "msk/msk-all-2021_rcc_prim.seg";
-output.fstem <- "msk-all-2021-rcc-prim";
+input.fname <- "msk/msk-all-2021_hg38.seg";
+output.fstem <- "msk-all-2021";
 
 state.cut <- 0.2;
 #state.cut <- 0.15;
