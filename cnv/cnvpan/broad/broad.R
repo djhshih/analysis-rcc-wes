@@ -1,13 +1,11 @@
 # Analyze the CNA frequency of chromosomes
 
-# TODO why is everything significant?
-
 library(io)
 library(ggplot2)
 library(tidyverse)
 
 pheno.m <- qread("../msk/msk-all-2021_cem_weights.tsv");
-cna <- qread("../msk-all-2021_cna.mtx");
+#cna <- qread("../msk-all-2021_cna.mtx");
 
 out.fn <- filename("broad-cna-freq", tag=c("msk-all"));
 pdf.fn <- insert(out.fn, ext="pdf");
@@ -27,6 +25,11 @@ d <- data.frame(
 	loss_9q = as.integer(cna.m["9q", ] == -1),
 	loss_3p = as.integer(cna.m["3p", ] == -1),
 	loss_1p = as.integer(cna.m["1p", ] == -1),
+	gain_1p = as.integer(cna.m["1p", ] == 1),
+	gain_5p = as.integer(cna.m["5p", ] == 1),
+	gain_7p = as.integer(cna.m["7p", ] == 1),
+	gain_7q = as.integer(cna.m["7q", ] == 1),
+	gain_20q = as.integer(cna.m["20q", ] == 1),
 	weight = pheno.m$weight,
 	weight_norm = pheno.m$weight_norm
 );
@@ -53,7 +56,24 @@ d$cna <- d$loss_3p;
 gene <- "1p-loss"
 d$cna <- d$loss_1p;
 
-table(d$cna)
+gene <- "1p-gain"
+d$cna <- d$gain_1p;
+
+gene <- "5p-gain"
+d$cna <- d$gain_5p;
+
+gene <- "7p-gain"
+d$cna <- d$gain_7p;
+
+gene <- "7q-gain"
+d$cna <- d$gain_7q;
+
+gene <- "20q-gain"
+d$cna <- d$gain_20q;
+
+# TODO iterate for all selected alterations
+
+with(d, table(cna, group))
 
 fit <- glm(cna ~ group, data=d, weights=weight, family="binomial");
 summary(fit)
