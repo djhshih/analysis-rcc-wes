@@ -1,6 +1,8 @@
 library(io)
 library(dplyr)
 
+out.fn <- filename("rcc-wes", tag="cnv-model");
+
 pheno <- qread("../../annot/rcc-wes_sample-info_stage1.tsv");
 samples <- pheno$sample_id[pheno$sample_type != "normal"];
 
@@ -26,4 +28,5 @@ with(d.f, cor(purity, purity_ascat, use="complete.obs"))
 with(d.f, cor(purity, purity_hatchet, use="complete.obs"))
 with(d.f, cor(ploidy, ploidy_hatchet, use="complete.obs"))
 
+qwrite(d, insert(out.fn, tag="params", ext="tsv"));
 
