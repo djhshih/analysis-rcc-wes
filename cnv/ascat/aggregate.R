@@ -52,5 +52,5 @@ seg.lgr.f <- seg.lgr[seg.lgr$sample %in% samples.pass, ];
 
 qwrite(seg.lgr.f, "rcc-wes_ascat.lgr.seg");
 qwrite(segs.raw, "rcc-wes_ascat_seg-raw.rds");
-qwrite(d, "rcc-wes_ascat.tsv");
+qwrite(d, "rcc-wes_ascat_stats.tsv");
 

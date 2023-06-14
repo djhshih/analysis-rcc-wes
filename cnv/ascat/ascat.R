@@ -59,7 +59,7 @@ ascat.minEv <- function(bc, out, img.dir=".", gof.tol=1, ...) {
 	d$minev <- 0;
 	d$minev[minev.idx] <- 1;
 	write.table(d, file.path(img.dir, paste0(bc$samples, ".ediv.tsv")),
-		row.names=FALSE, quote=FALSE);
+		row.names=FALSE, quote=FALSE, sep="\t");
 
 	dest <- file.path(img.dir, "best");
 	file.remove(dest);
