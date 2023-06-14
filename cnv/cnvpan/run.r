@@ -22,7 +22,7 @@ genesDb.fname <- "../../res/ucsc/hg38/refGene.db";
 input.fnames <- c(
 	case = "rcc-wes_cna.mtx",
 	control = "tcga-kirc_cna.mtx"
-	#control2 = "msk-all-2021-rcc-prim_cna.mtx"
+	control2 = "msk-all-2021-rcc-ecmet_cna.mtx"
 );
 
 pheno.case.fname <- "../../annot/rcc-wes_sample-info_stage2.tsv";
@@ -49,22 +49,21 @@ X.case <- Xs$case[,
 ];
 
 stopifnot(rownames(X.case) == rownames(Xs$control));
-#stopifnot(rownames(X.case) == rownames(Xs$control2));
+stopifnot(rownames(X.case) == rownames(Xs$control2));
 
-#X <- cbind(X.case, Xs$control, Xs$control2);
-X <- cbind(X.case, Xs$control);
+X <- cbind(X.case, Xs$control, Xs$control2);
+#X <- cbind(X.case, Xs$control);
 # NB use of "-" gets converted to '.', which causes problems in
 # chrom_freq_tests
 pheno <- data.frame(
-	#sample_id = c(colnames(X.case), colnames(Xs$control), colnames(Xs$control2)),
-	sample_id = c(colnames(X.case), colnames(Xs$control)),
+	sample_id = c(colnames(X.case), colnames(Xs$control), colnames(Xs$control2)),
+	#sample_id = c(colnames(X.case), colnames(Xs$control)),
 	group = factor(c(
 			rep("RCC_BM", ncol(X.case)),
 			rep("TCGA_RCC_P", ncol(Xs$control))
-			#rep("MSK_RCC_P", ncol(Xs$control2))
+			rep("MSK_RCC_EM", ncol(Xs$control2))
 		),
-		#levels = c("RCC_BM", "TCGA_RCC_P", "MSK_RCC_P")
-		levels = c("RCC_BM", "TCGA_RCC_P")
+		levels = c("RCC_BM", "TCGA_RCC_P", "MSK_RCC_EM")
 	)
 );
 
@@ -150,7 +149,7 @@ counts <- lapply(cn.types,
 	}
 );
 
-contrast <- c(RCC_BM=1, TCGA_RCC_P=-1, MSK_RCC_P=-1);
+contrast <- c(RCC_BM=1, TCGA_RCC_P=-1, MSK_RCC_EM=-1);
 contrast <- contrast[groups];
 
 # competitive comparison
