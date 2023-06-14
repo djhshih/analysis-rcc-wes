@@ -30,6 +30,7 @@ seg.met <- seg[seg$sample %in% samples.met, ];
 qwrite(seg.met, insert(out.fn, c("rcc", "ecmet")));
 
 samples.met <- pheno$sample_id[idx.met & pheno$study == "msk_met_2021"];
+samples.met.discovery <- samples.met;
 print(length(samples.met))
 seg.met <- seg[seg$sample %in% samples.met, ];
 qwrite(seg.met, insert(out.fn, c("rcc", "ecmet", "msk-met-2021")));
@@ -84,6 +85,9 @@ samples.met <- pheno$sample_id[idx.met];
 print(length(samples.met))
 seg.met <- seg[seg$sample %in% samples.met, ];
 qwrite(seg.met, insert(out.fn, c("ecmet")));
+
+seg.met.validation <- seg[seg$sample %in% setdiff(samples.met, samples.met.discovery), ];
+qwrite(seg.met.validation, insert(out.fn, c("ecmet", "not", "rcc", "msk-met-2021")));
 
 idx.bmet <- pheno$sample_type == "Metastasis" &
 	pheno$metastatic_site == "CNS";
