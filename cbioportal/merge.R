@@ -3,6 +3,27 @@ library(tidyverse)
 
 out.fn <- filename("data", path="msk_all_2021", date=NA);
 
+pt.access <- qread("msk_access_2021/data_clinical_patient.txt", type="tsv");
+colnames(pt.access) <- tolower(colnames(pt.access));
+pt.access$study <- "msk_access_2021";
+
+pt.impact <- qread("msk_impact_2017/data_clinical_patient.txt", type="tsv");
+colnames(pt.impact) <- tolower(colnames(pt.impact));
+pt.impact$study <- "msk_impact_2017";
+
+pt.met <- qread("msk_met_2021/data_clinical_patient.txt", type="tsv");
+colnames(pt.met) <- tolower(colnames(pt.met));
+pt.met$study <- "msk_met_2021";
+
+pt.msk <- reduce(list(pt.met, pt.access, pt.impact), coalesce_join, by="patient_id");
+qwrite(pt.msk, insert(out.fn, c("clinical", "patient"), ext="tsv"));
+
+table(pt.msk$sex, useNA="always")
+table(pt.msk$race, useNA="always")
+table(pt.msk$smoking_history, useNA="always")
+
+# ---
+
 access <- qread("msk_access_2021/data_clinical_sample.txt", type="tsv");
 access$TUMOR_PURITY[access$TUMOR_PURITY %in% c("", "default")] <- NA;
 access$TUMOR_PURITY <- as.numeric(access$TUMOR_PURITY);
