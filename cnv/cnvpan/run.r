@@ -207,10 +207,9 @@ ns <- lapply(cn.types,
 	}
 );
 
-# non-competitive comparison
-enrich.nc.dfs <- lapply(names(cn.types),
-	function(event) {
 
+# non-competitive enrichment analysis of copy-number events
+noncompetitive_enrichment <- function(event, contrast) {
 		counts.ref <- rowSums(data.frame(counts[[event]][contrast < 0]));
 		counts.test <- rowSums(data.frame(counts[[event]][contrast > 0]));
 		ns.ref <- rowSums(data.frame(ns[[event]][contrast < 0]));
@@ -257,12 +256,32 @@ enrich.nc.dfs <- lapply(names(cn.types),
 		)
 
 		enrich.df
-	}
+}
+
+# non-competitive comparison
+enrich.nc.dfs <- lapply(names(cn.types),
+	noncompetitive_enrichment, contrast=contrast
 );
-
 enrich.nc.df <- Reduce(rbind, enrich.nc.dfs);
-
 enrich.nc.df[which(enrich.nc.df$q < 0.10), ]
 
 qwrite(enrich.nc.df, tag(output.fname, tag=c("diff", "nc"), ext="csv"));
+
+contrast.bm.vs.prim <- c(RCC_BM=1, TCGA_RCC_P=-1, MSK_RCC_EM=0);
+enrich.nc.bm.vs.prim.df <- Reduce(rbind, lapply(names(cn.types),
+	noncompetitive_enrichment, contrast=contrast.bm.vs.prim
+));
+enrich.nc.bm.vs.prim.df[which(enrich.nc.bm.vs.prim.df$q < 0.10), ]
+
+qwrite(enrich.nc.bm.vs.prim.df, tag(output.fname, tag=c("diff", "nc", "bm-vs-pr"), ext="csv"));
+
+contrast.bm.vs.em <- c(RCC_BM=1, TCGA_RCC_P=0, MSK_RCC_EM=-1);
+enrich.nc.bm.vs.em.df <- Reduce(rbind, lapply(names(cn.types),
+	noncompetitive_enrichment, contrast=contrast.bm.vs.em
+));
+enrich.nc.bm.vs.em.df[which(enrich.nc.bm.vs.em.df$q < 0.10), ]
+
+qwrite(enrich.nc.bm.vs.em.df, tag(output.fname, tag=c("diff", "nc", "bm-vs-em"), ext="csv"));
+
+# TODO draw dot plot of odds ratio and q value
 

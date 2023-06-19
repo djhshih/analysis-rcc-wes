@@ -198,7 +198,7 @@ qdraw(
 		geom_hline(yintercept=fdr.cut, linetype=3, colour="grey60") +
 		scale_y_continuous(trans=revlog_trans(10), sec.axis = dup_axis(name=NULL)) +
 		scale_colour_manual(values=c(Del="#0073C2FF", Amp="firebrick3", NS="#333333FF")) +
-		xlim(-1, 1) +
+		xlim(-1.1, 1.1) +
 		xlab("latent difference") + ylab("false discovery rate") +
 		annotate("text", label=c("primary", "brain met"), x=c(-0.7, 0.7), y=0.3)
 	,
