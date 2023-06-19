@@ -1,6 +1,37 @@
 library(io)
 library(tidyverse)
 
+coalesce_join <- function(
+    x, y, by = NULL, suffix = c(".x", ".y"), join = dplyr::full_join, ...
+) {
+    joined <- join(x, y, by = by, suffix = suffix, ...)
+    # names of desired output
+    cols <- union(names(x), names(y))
+    common_cols <- setdiff(intersect(names(x), names(y)), by)
+    if(length(common_cols) > 0) {
+      # if there are common columns, we need to coalesce them
+      to_coalesce <- names(joined)[!names(joined) %in% cols]
+      suffix_used <- suffix[ifelse(endsWith(to_coalesce, suffix[1]), 1, 2)]
+      # remove suffixes and deduplicate
+      to_coalesce <- unique(substr(
+          to_coalesce, 
+          1, 
+          nchar(to_coalesce) - nchar(suffix_used)
+      ))
+      
+      coalesced <- purrr::map_dfc(to_coalesce, ~dplyr::coalesce(
+          joined[[paste0(.x, suffix[1])]], 
+          joined[[paste0(.x, suffix[2])]]
+      ))
+      names(coalesced) <- to_coalesce
+
+      joined <- dplyr::bind_cols(joined, coalesced)[cols]
+  }
+  return(joined)
+}
+
+# ---
+
 out.fn <- filename("data", path="msk_all_2021", date=NA);
 
 pt.access <- qread("msk_access_2021/data_clinical_patient.txt", type="tsv");
@@ -16,11 +47,21 @@ colnames(pt.met) <- tolower(colnames(pt.met));
 pt.met$study <- "msk_met_2021";
 
 pt.msk <- reduce(list(pt.met, pt.access, pt.impact), coalesce_join, by="patient_id");
-qwrite(pt.msk, insert(out.fn, c("clinical", "patient"), ext="tsv"));
 
 table(pt.msk$sex, useNA="always")
+pt.msk$sex[pt.msk$sex == ""] <- NA;
+
 table(pt.msk$race, useNA="always")
+pt.msk$race <- str_to_title(pt.msk$race);
+pt.msk$race[pt.msk$race %in% c("", "No Value Entered", "Pt Refused To Answer", "Unknown")] <- NA;
+table(pt.msk$race, useNA="always")
+prop.table(table(pt.msk$race, useNA="always"))
+
 table(pt.msk$smoking_history, useNA="always")
+pt.msk$smoking_history[pt.msk$smoking_history %in% c("", "Unknown")] <- NA;
+table(pt.msk$smoking_history, useNA="always")
+
+qwrite(pt.msk, insert(out.fn, c("clinical", "patient"), ext="tsv"));
 
 # ---
 
@@ -86,35 +127,6 @@ access$CANCER_TYPE[idx.access] == met$CANCER_TYPE[idx.met]
 
 access$SAMPLE_TYPE[idx.access] == impact$SAMPLE_TYPE[idx.impact]
 access$SAMPLE_TYPE[idx.access] == met$SAMPLE_TYPE[idx.met]
-
-coalesce_join <- function(
-    x, y, by = NULL, suffix = c(".x", ".y"), join = dplyr::full_join, ...
-) {
-    joined <- join(x, y, by = by, suffix = suffix, ...)
-    # names of desired output
-    cols <- union(names(x), names(y))
-    common_cols <- setdiff(intersect(names(x), names(y)), by)
-    if(length(common_cols) > 0) {
-      # if there are common columns, we need to coalesce them
-      to_coalesce <- names(joined)[!names(joined) %in% cols]
-      suffix_used <- suffix[ifelse(endsWith(to_coalesce, suffix[1]), 1, 2)]
-      # remove suffixes and deduplicate
-      to_coalesce <- unique(substr(
-          to_coalesce, 
-          1, 
-          nchar(to_coalesce) - nchar(suffix_used)
-      ))
-      
-      coalesced <- purrr::map_dfc(to_coalesce, ~dplyr::coalesce(
-          joined[[paste0(.x, suffix[1])]], 
-          joined[[paste0(.x, suffix[2])]]
-      ))
-      names(coalesced) <- to_coalesce
-
-      joined <- dplyr::bind_cols(joined, coalesced)[cols]
-  }
-  return(joined)
-}
 
 # coalescing on tumor purity on the original data failed because
 # tumor purity was parsed as a character previously due to the presence of non-numeric values
