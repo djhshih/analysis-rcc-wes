@@ -37,9 +37,7 @@ d <- data.frame(
 );
 qwrite(d, insert(tsv.fn, "data"));
 
-# TODO iterate for all selected alterations
-
-prop_test <- function(d, event) {
+prop_test <- function(d, event, alpha=0.2) {
 	d$cna <- d[[event]];
 
 	with(d, table(cna, group))
@@ -50,7 +48,6 @@ prop_test <- function(d, event) {
 
 	fit0 <- glm(cna ~ group - 1, data=d, weights=weight, family="binomial");
 	summary(fit0)
-	alpha <- 0.2;
 	coefs <- summary(fit0)$coef;
 	estimates <- exp(coefs[, 1]);
 	z <- qnorm(1 - alpha/2);
@@ -101,6 +98,7 @@ qdraw(
 			),
 			hjust = -0.2,
 			vjust = 2,
+			size = 3,
 			data = sig.d
 		) +
 		geom_errorbar(
@@ -117,6 +115,6 @@ qdraw(
 		)
 	,
 	width = 8, height = 3,
-	file = insert(pdf.fn, "bars"))
+	file = insert(pdf.fn, "bars")
 )
 
