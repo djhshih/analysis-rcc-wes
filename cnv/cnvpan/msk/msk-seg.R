@@ -34,6 +34,8 @@ samples.met.discovery <- samples.met;
 print(length(samples.met))
 seg.met <- seg[seg$sample %in% samples.met, ];
 qwrite(seg.met, insert(out.fn, c("rcc", "ecmet", "msk-met-2021")));
+qwrite(samples.met.discovery,
+	insert(insert(out.fn, c("samples", "discovery")), ext="vtr", replace=TRUE));
 
 samples.met <- pheno$sample_id[idx.met & pheno$study != "msk_met_2021"];
 print(length(samples.met))
