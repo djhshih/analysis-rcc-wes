@@ -4,6 +4,8 @@ library(io)
 library(ggplot2)
 library(tidyverse)
 
+source("../../../R/config.R");
+source("../validation-broad/compare.R");
 
 pheno.m <- qread("../msk/msk-all-2021_cem_weights.tsv");
 cna <- qread("../../../cbioportal/msk_all_2021/data_cna_gene.mtx");
@@ -18,7 +20,7 @@ table(cna["CDKN2A", ], cna["CDKN2B", ], useNA="always")
 table(cna["CDKN2A", ], cna["MTAP", ], useNA="always")
 
 d <- data.frame(
-	group = factor(pheno.m$group, levels=c("prim", "bmet"), labels=c("primary", "brain met")),
+	group = factor(pheno.m$group, levels=c("prim", "emet", "bmet"), labels=c("primary", "extracranial met", "brain met")),
 	cancer_type = pheno.m$cancer_type,
 	del_cdkn2a = as.integer(cna.m["CDKN2A", ] == -2),
 	del_cdkn2b = as.integer(cna.m["CDKN2B", ] == -2),
@@ -29,53 +31,17 @@ d <- data.frame(
 );
 qwrite(d, insert(tsv.fn, "data"));
 
-gene <- "CDKN2A"
-d$cna <- d$del_cdkn2a;
-
-# gene <- "CDKN2B"
-# d$cna <- d$del_cdkn2b;
-
-# gene <- "MDM2"
-# d$cna <- d$amp_mdm2;
-
-# gene <- "MYC"
-# d$cna <- d$amp_myc;
-
-table(d$cna)
-
-fit <- glm(cna ~ group, data=d, weights=weight, family="binomial");
-summary(fit)
-p.value <- summary(fit)$coef[2, 4]; 
-
-fit0 <- glm(cna ~ group - 1, data=d, weights=weight, family="binomial");
-summary(fit0)
-alpha <- 0.2;
-coefs <- summary(fit0)$coef;
-estimates <- exp(coefs[, 1]);
-z <- qnorm(1 - alpha/2);
-estimates.lower <- exp(coefs[, 1] - z * coefs[, 2]);
-estimates.upper <- exp(coefs[, 1] + z * coefs[, 2]);
-
-est.d <- data.frame(
-	group = factor(levels(d$group), levels=c("primary", "brain met")),
-	estimate = estimates,
-	lower = estimates.lower,
-	upper = estimates.upper,
-	row.names = NULL
-);
-qwrite(est.d, insert(tsv.fn, c(gene, "estimates")));
-
-
 qdraw(
-	ggplot(d, aes(x=cancer_type)) +
+	ggplot(d, aes(x=cancer_type, fill=group)) +
 		theme_classic() +
 		facet_grid(. ~ group, scales="free_x") +
 		geom_bar() + coord_flip() +
+		scale_fill_manual(values=group.cols) +
 		ylab("frequency") +
 		xlab("") +
 		theme(strip.background = element_blank())
 	,
-	width = 5, height = 3,
+	width = 7, height = 3,
 	file = insert(pdf.fn, c("cancer-type", "before-matching"))
 )
 
@@ -83,28 +49,40 @@ freq.ct <- group_by(d, group, cancer_type) %>%
 	summarize(weight = sum(weight_norm));
 
 qdraw(
-	ggplot(freq.ct, aes(x=cancer_type, y=weight)) +
+	ggplot(freq.ct, aes(x=cancer_type, y=weight, fill=group)) +
 		theme_classic() +
 		facet_grid(. ~ group, scales="free_x") +
 		geom_col() + coord_flip() +
+		scale_fill_manual(values=group.cols) +
 		ylab("weight-adjusted frequency") +
 		xlab("") +
 		theme(strip.background = element_blank())
 	,
-	width = 5, height = 3,
+	width = 7, height = 3,
 	file = insert(pdf.fn, c("cancer-type", "after-matching"))
 )
 
+event.names <- c("amp_mdm2", "del_cdkn2a");
+
+ref <- "brain met";
+res <- compare_props(d, event.names, ref);
+
+qwrite(res$sig, insert(tsv.fn, "p-values"));
+qwrite(res$est, insert(tsv.fn, "estimates"));
+
+rename_event <- function(event) {
+	new.names <- unlist(lapply(
+		strsplit(as.character(unique(event)), "_"),
+		function(ss) {
+			paste(toupper(ss[2]), ss[1])
+		}
+	));
+	factor(event, levels=as.character(unique(event)), labels=new.names)
+}
+
 qdraw(
-	ggplot(est.d, aes(x=group, y=estimate, ymin=lower, ymax=upper)) +
-		theme_classic() +
-		geom_col() +
-		geom_errorbar(width=0.3) +
-		ylab("weight-adjusted proportion") +
-		xlab("") +
-		labs(title = gene, subtitle = sprintf("p = %s", format(p.value, digits=2)))
-	,
-	width = 2, height = 4,
-	file = insert(pdf.fn, c(gene, "bar"))
+	plot_props(res, ylim=c(0, 0.3), bracket.y.step=0.05, tick.y.step=0.1),
+	width = 3, height = 3,
+	file = insert(pdf.fn, "bars")
 )
 
