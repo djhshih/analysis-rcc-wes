@@ -3,6 +3,9 @@
 library(io)
 library(ggplot2)
 library(tidyverse)
+library(ggpubr)
+
+source("../../../R/config.R");
 
 pheno.m <- qread("../msk/msk-all-2021_cem_weights.tsv");
 cna <- qread("../msk-all-2021_cna.mtx");
@@ -106,31 +109,48 @@ rownames(est.d) <- NULL;
 
 qwrite(est.d, insert(tsv.fn, "estimates"));
 
-group.cols <- c("primary"="#00A087FF", "extracranial met"="#E64B35FF", "brain met"="#4DBBD5FF");
+# augment sig.d with position information
+sig.d2 <- left_join(sig.d,
+		select(est.d, query=group, upper_query=upper, event), by=c("event", "query")
+	) %>% left_join(
+		select(est.d, ref=group, upper_ref=upper, event), by=c("event", "ref")
+	);
+sig.d2$query <- factor(sig.d2$query, levels(est.d$group));
+sig.d2$ref <- factor(sig.d2$ref, levels(est.d$group));
 
 qdraw(
 	ggplot(est.d, aes(x=group, y=estimate)) +
 		theme_classic() +
 		facet_wrap(~ event, nrow=1) +
 		geom_col(aes(fill=group)) +
+		geom_segment(
+			aes(
+				x = as.integer(query), xend = as.integer(ref),
+				y = 
+					pmax(upper_query, upper_ref) + (0.05 + 0.12 * (as.integer(query) - 1)),
+				yend = 
+					pmax(upper_query, upper_ref) + (0.05 + 0.12 * (as.integer(query) - 1))
+			),
+			colour = "grey60",
+			data = sig.d2
+		) +
 		geom_text(
 			aes(
-				x = -Inf, y = Inf,
+				x = 1, y = pmax(upper_query, upper_ref) + (0.05 + 0.05 + 0.12 * (as.integer(query) - 1)),
 				label = sprintf("q = %s", format(q, digits=2))
 			),
-			hjust = -0.2,
-			vjust = 2,
+			hjust = 0,
 			size = 3,
-			data = sig.d
+			data = sig.d2
 		) +
 		geom_errorbar(
 			aes(ymin=lower, ymax=upper),
 			data = est.d,
-			width=0.3
+			width = 0.3
 		) +
 		ylab("weight-adjusted proportion") +
 		xlab("") +
-		scale_y_continuous(limits=c(0, 0.6), breaks=seq(0, 1, by=0.2)) +
+		scale_y_continuous(limits=c(0, 0.8), breaks=seq(0, 1, by=0.2)) +
 		scale_fill_manual(values=group.cols) +
 		theme(
 			strip.background = element_blank(),
@@ -139,7 +159,7 @@ qdraw(
 			legend.position = "bottom"
 		)
 	,
-	width = 8, height = 3,
-	file = insert(pdf.fn, "bars")
+	width = 8, height = 3
+	#file = insert(pdf.fn, "bars")
 )
 
