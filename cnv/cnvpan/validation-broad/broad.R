@@ -29,7 +29,7 @@ names(event.names) <- event.names;
 colnames(events.mat) <- event.names;
 
 d <- data.frame(
-	group = factor(pheno.m$group, levels=c("prim", "bmet"), labels=c("primary", "brain met")),
+	group = factor(pheno.m$group, levels=c("prim", "emet", "bmet"), labels=c("primary", "extracranial met", "brain met")),
 	cancer_type = pheno.m$cancer_type,
 	weight = pheno.m$weight,
 	weight_norm = pheno.m$weight_norm,
@@ -37,44 +37,64 @@ d <- data.frame(
 );
 qwrite(d, insert(tsv.fn, "data"));
 
-prop_test <- function(d, event, alpha=0.2) {
-	d$cna <- d[[event]];
+logistic <- function(x) {
+	1 / (1 + exp(-x))
+}
 
-	with(d, table(cna, group))
+prop_test <- function(d, event, ref=NULL, alpha=0.2) {
+	cna <- d[[event]];
 
-	fit <- glm(cna ~ group, data=d, weights=weight, family="binomial");
+	if (!is.null(ref)) {
+		group <- relevel(d$group, ref);
+	} else {
+		group <- d$group;
+	}
+
+	table(cna, group)
+
+	fit <- glm(cna ~ group, weights=d$weight, family="binomial");
 	summary(fit)
-	p.value <- summary(fit)$coef[2, 4]; 
+	p.values <- summary(fit)$coef[-1, 4]; 
 
-	fit0 <- glm(cna ~ group - 1, data=d, weights=weight, family="binomial");
+	fit0 <- glm(cna ~ group - 1, weights=d$weight, family="binomial");
 	summary(fit0)
 	coefs <- summary(fit0)$coef;
-	estimates <- exp(coefs[, 1]);
+	estimates <- logistic(coefs[, 1]);
 	z <- qnorm(1 - alpha/2);
-	estimates.lower <- pmax(0, exp(coefs[, 1] - z * coefs[, 2]));
-	estimates.upper <- pmin(1, exp(coefs[, 1] + z * coefs[, 2]));
+	estimates.lower <- pmax(0, logistic(coefs[, 1] - z * coefs[, 2]));
+	estimates.upper <- pmin(1, logistic(coefs[, 1] + z * coefs[, 2]));
 
 	est.d <- data.frame(
-		group = factor(levels(d$group), levels=c("primary", "brain met")),
+		group = factor(levels(group), levels=levels(d$group)),
 		estimate = estimates,
 		lower = estimates.lower,
 		upper = estimates.upper,
 		row.names = NULL
 	);
+	est.d <- est.d[order(est.d$group), ];
 
 	list(
 		event = event,
-		p.value = p.value,
-		estimate = est.d
+		p.value = p.values,
+		estimate = est.d,
+		query = levels(group)[-1],
+		ref = ref
 	)
 }
 
-res <- lapply(event.names, function(event) prop_test(d, event));
+ref <- "brain met";
+
+res <- lapply(event.names, function(event) prop_test(d, event, ref=ref));
 
 sig.d <- do.call(rbind, lapply(res, function(r)
-	data.frame(event = r$event, p = r$p.value)
+	data.frame(
+		event = r$event,
+		query = r$query,
+		ref = r$ref,
+		p = r$p.value
+	)
 ));
-
+rownames(sig.d) <- NULL;
 sig.d$q <- p.adjust(sig.d$p, method="BH");
 
 qwrite(sig.d, insert(tsv.fn, "p-values"));
@@ -86,11 +106,13 @@ rownames(est.d) <- NULL;
 
 qwrite(est.d, insert(tsv.fn, "estimates"));
 
+group.cols <- c("primary"="#00A087FF", "extracranial met"="#E64B35FF", "brain met"="#4DBBD5FF");
+
 qdraw(
 	ggplot(est.d, aes(x=group, y=estimate)) +
 		theme_classic() +
 		facet_wrap(~ event, nrow=1) +
-		geom_col() +
+		geom_col(aes(fill=group)) +
 		geom_text(
 			aes(
 				x = -Inf, y = Inf,
@@ -108,10 +130,13 @@ qdraw(
 		) +
 		ylab("weight-adjusted proportion") +
 		xlab("") +
-		scale_y_continuous(limits=c(0, 1.2), breaks=seq(0, 1, by=0.2)) +
+		scale_y_continuous(limits=c(0, 0.6), breaks=seq(0, 1, by=0.2)) +
+		scale_fill_manual(values=group.cols) +
 		theme(
 			strip.background = element_blank(),
-			axis.text.x = element_text(angle=45, hjust=1)
+			axis.text.x = element_blank(), axis.ticks.x = element_blank(),
+			#axis.text.x = element_text(angle=45, hjust=1),
+			legend.position = "bottom"
 		)
 	,
 	width = 8, height = 3,
