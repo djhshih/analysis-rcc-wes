@@ -4,13 +4,17 @@ library(tidyverse)
 
 pt0 <- qread("../../../cbioportal/msk_all_2021/data_clinical_patient.tsv");
 pheno0 <- qread("../../../cbioportal/msk_all_2021/data_clinical_sample.tsv");
+samples.discovery <- qread("./msk-all-2021_samples_discovery.vtr");
+
 in.fn <- as.filename("msk-all-2021_hg38.seg");
 out.fn <- filename(in.fn, date=NA);
 out.fn$tag <- NULL;
 
 seg <- qread(in.fn);
 
-pheno <- pheno0;
+# remove discovery samples
+
+pheno <- filter(pheno0, ! sample_id %in% samples.discovery);
 
 # add patient sex
 pheno$sex <- factor(pt0$sex[match(pheno$patient_id, pt0$patient_id)]);
@@ -48,7 +52,6 @@ with(pheno, table(group, cancer_type))
 with(pheno, table(group, primary_site))
 
 with(pheno, table(group, cancer_type2))
-with(filter(pheno, sex == "Male"), table(group, cancer_type2))
 
 with(pheno, table(group2, cancer_type2))
 
@@ -69,11 +72,11 @@ pheno.f2 <- pheno[!is.na(pheno$group2) & !is.na(pheno$cancer_type) & !is.na(phen
 
 mi2 <- matchit(group2 ~ cancer_type2 + sex, data=pheno.f2, method="cem");
 summary(mi2)
-# control (n = 10326)
+# control (n = 10189)
 # case    (n = 477)
 
 summary(mi2$weights)
-summary(mi2$weights[which(pheno.f$group2 == "bmet")])
+summary(mi2$weights[which(pheno.f2$group2 == "bmet")])
 
 weights1.d <- data.frame(
 	sample_id = pheno.f1$sample_id,
