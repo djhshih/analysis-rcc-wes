@@ -5,13 +5,13 @@ library(ggplot2)
 library(tidyverse)
 library(ggpubr)
 
-source("../../../R/config.R");
-source("compare.R");
+source("../../../../R/config.R");
+source("../compare.R");
 
-pheno.m <- qread("../msk/msk-all-2021_cem_weights.tsv");
-cna <- qread("../msk-all-2021_cna.mtx");
+pheno.m <- qread("../../msk/msk-all-2021_cem_weights.tsv");
+cna <- qread("../../msk-all-2021_cna.mtx");
 
-events <- qread("../group/rcc-wes_cna_diff_nc.csv");
+events <- qread("../../group/rcc-wes_cna_diff_nc.csv");
 
 event.control <- 6;
 
@@ -36,7 +36,10 @@ names(event.names) <- event.names;
 colnames(events.mat) <- event.names;
 
 d <- data.frame(
-	group = factor(pheno.m$group, levels=c("prim", "emet", "bmet"), labels=c("primary", "extracranial met", "brain met")),
+	group = factor(pheno.m$group,
+		levels=c("prim", "emet", "bmet"),
+		labels=c("primary", "extracranial met", "brain met")
+	),
 	cancer_type = pheno.m$cancer_type,
 	weight = pheno.m$weight,
 	weight_norm = pheno.m$weight_norm,
