@@ -39,13 +39,15 @@ options(mc.cores=8);
 fits <- cngpld::compare_segs(seg, seg.ref, genome=genome, cn.res=100);
 
 # check for failures
+print(which(unlist(lapply(fits$amp, function(x) ! is(x$model, "gpldiff")))));
+
 print(which(unlist(lapply(fits$del, function(x) ! is(x$model, "gpldiff")))));
 
 # regions enriched in brain met
 regions.case <- summary(fits, genome=genome, lodds.cut=lodds.cut);
 regions.case.lenient <- summary(fits, genome=genome, lodds.cut=0);
 if (!is.null(regions.case)) {
-	regions.case.f <- filter(regions.case, end - start + 1 > 1e6, abs(ldiff) > 0.20, fdr < fdr.cut);
+	regions.case.f <- filter(regions.case, end - start + 1 > 1e6, abs(ldiff) > 0.40, fdr < fdr.cut);
 	print(regions.case.f)
 } else {
 	regions.case.f <- NULL;
