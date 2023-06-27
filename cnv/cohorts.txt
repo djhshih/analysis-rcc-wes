@@ -1,0 +1,16 @@
+matched-pair analysis
+
+- brain met, extracranial met, primary: MDA/EMR/HCTP
+
+case-control analysis
+
+discovery (RCC)
+- brain met: MDA/EMR/HCTP
+- extracranial met: MSK met (RCC)
+- primary: TCGA-KIRC
+
+validation (pan-cancer)
+- brain met: MSK met
+- extracranial met: MSK impact, MSK met (non-RCC)
+- primary: MSK impact, MSK met, MSK access
+
