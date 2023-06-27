@@ -15,6 +15,8 @@ seg <- qread("../../aggr/rcc-wes_cr_qc_rescaled.seg");
 samples.bm <- pheno$sample_id[pheno$sample_type == "brain met"];
 seg <- seg[seg$sample %in% samples.bm, ];
 
+vplot.labs <- c("primary", "brain met");
+
 length(unique(seg$sample))
 
 source("../run.R");

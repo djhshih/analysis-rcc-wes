@@ -165,7 +165,7 @@ revlog_trans <- function(base = exp(1)) {
 regions.all <- rbind(
 	data.frame(regions.case, group="case"),
 	data.frame(regions.case.lenient, group="case"),
-	#data.frame(regions.control, group="control"),
+	data.frame(regions.control, group="control"),
 	data.frame(regions.control.lenient, group="control")
 );
 regions.all$group <- factor(regions.all$group, levels=c("control", "case", "NS"));
