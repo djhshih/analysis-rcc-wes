@@ -1,7 +1,10 @@
 library(io)
-dirs <- list.dirs('../post-mutect2/mobsnvf-ffpe')
-names(dirs) <-
-  list.dirs('../post-mutect2/mobsnvf-ffpe', full.names = FALSE)
+
+in.dir <- "../post-mutect2/mobsnvf-ffpe"
+
+dirs <- list.dirs(in.dir)
+names(dirs) <- list.dirs(in.dir, full.names = FALSE)
+
 vcf.fns <-
   unlist(lapply(dirs, function(d)
     list_files(d, pattern = "selected.vcf$", full.names = TRUE)))
