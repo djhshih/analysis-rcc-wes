@@ -1,5 +1,6 @@
 library(deconstructSigs)
 library(BSgenome.Hsapiens.UCSC.hg38)
+library(parallel)
 
 vcfs <- readRDS('vcfs.rds')
 
@@ -10,8 +11,9 @@ sigs.input <- mut.to.sigs.input(
   bsg = BSgenome.Hsapiens.UCSC.hg38
 )
 
+options(mc.cores=8);
 # Determine the signatures contributing each sample
-sigs.decon <- do.call(rbind, lapply(vcfs$sample, function(s) {
+sigs.decon <- do.call(rbind, mclapply(vcfs$sample, function(s) {
   whichSignatures(
     tumor.ref = sigs.input,
     signatures.ref = signatures.cosmic,
