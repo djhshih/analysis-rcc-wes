@@ -1,4 +1,4 @@
-# TODO what does this do?
+# Identification of mutational signatures by mutSignatures R package
 
 library(mutSignatures)
 library(BSgenome.Hsapiens.UCSC.hg38)
