@@ -18,4 +18,4 @@ sigs.decon <- do.call(rbind, lapply(vcfs$sample, function(s) {
   )$weights
 }))
 
-saveRDS(sigs.decon, file = "../data/sigs.decon.rds")
+saveRDS(sigs.decon, file = "sigs.decon.rds")
