@@ -143,9 +143,11 @@ vcfs_new <- attachMutType(
   context_colName = "context") 
 
 # count
-counts <- countMutTypes(mutTable = vcfs_new,
-                        mutType_colName = "mutType",
-                        sample_colName = "sample")
+counts <- countMutTypes(
+  mutTable = vcfs_new,
+  mutType_colName = "mutType",
+  sample_colName = "sample"
+)
 
 mut.count <- counts@counts
 colnames(mut.count) <- counts@sampleId[,1]
