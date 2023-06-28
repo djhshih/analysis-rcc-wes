@@ -13,7 +13,8 @@ sigs.input <- mut.to.sigs.input(
 
 options(mc.cores=8);
 # Determine the signatures contributing each sample
-sigs.decon <- do.call(rbind, mclapply(vcfs$sample, function(s) {
+vcfs.sample <- unique(vcfs$sample)
+sigs.decon <- do.call(rbind, mclapply(vcfs.sample, function(s) {
   whichSignatures(
     tumor.ref = sigs.input,
     signatures.ref = signatures.cosmic,
