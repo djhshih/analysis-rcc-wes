@@ -4,9 +4,11 @@ library(BSgenome.Hsapiens.UCSC.hg38)
 vcfs <- readRDS('vcfs.rds')
 
 # convert to deconstructSigs input
-sigs.input <- mut.to.sigs.input(vcfs,
-                                sample.id = "sample",
-                                bsg = BSgenome.Hsapiens.UCSC.hg38)
+sigs.input <- mut.to.sigs.input(
+  vcfs,
+  sample.id = "sample",
+  bsg = BSgenome.Hsapiens.UCSC.hg38
+)
 
 # Determine the signatures contributing each sample
 sigs.decon <- do.call(rbind, lapply(vcfs$sample, function(s) {
@@ -18,4 +20,4 @@ sigs.decon <- do.call(rbind, lapply(vcfs$sample, function(s) {
   )$weights
 }))
 
-saveRDS(sigs.decon, file = "sigs.decon.rds")
+saveRDS(sigs.decon, file = "sigs-decon.rds")

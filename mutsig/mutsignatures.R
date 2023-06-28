@@ -1,4 +1,6 @@
 # de-novo signature extraction
+# TODO what does this do?
+
 library(mutSignatures)
 library(BSgenome.Hsapiens.UCSC.hg38)
 
