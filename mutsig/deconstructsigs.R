@@ -2,7 +2,7 @@ library(deconstructSigs)
 library(BSgenome.Hsapiens.UCSC.hg38)
 library(parallel)
 
-vcfs <- readRDS('vcfs.rds')
+vcfs <- readRDS("vcfs.rds")
 
 # convert to deconstructSigs input
 sigs.input <- mut.to.sigs.input(
