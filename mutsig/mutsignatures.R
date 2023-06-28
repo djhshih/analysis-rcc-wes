@@ -1,10 +1,9 @@
-# de-novo signature extraction
 # TODO what does this do?
 
 library(mutSignatures)
 library(BSgenome.Hsapiens.UCSC.hg38)
 
-vcfs <- readRDS('vcfs.rds')
+vcfs <- readRDS("vcfs.rds")
 
 # function to attach context
 attach_context <- function(mutData,
@@ -159,12 +158,14 @@ library(deconstructSigs)
 cosmixSigs <- as.mutation.signatures(as.data.frame(t(signatures.cosmic)))
 
 # estimate exposures to known mutational signatures
-expo <- resolveMutSignatures(mutCountData = mut.count, 
-                             signFreqData = cosmixSigs)$results$count.result
+expo <- resolveMutSignatures(
+  mutCountData = mut.count, 
+  signFreqData = cosmixSigs
+)$results$count.result
 
 
 sigs <- t(expo@exposures)
 rownames(sigs) <- expo@sampleId[,1]
 colnames(sigs) <- expo@signatureId[,1]
 
-saveRDS(sigs, file = "sigs.mutsignatures.rds")
+saveRDS(sigs, file = "sigs_mutsignatures.rds")
