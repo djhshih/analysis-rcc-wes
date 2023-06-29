@@ -31,12 +31,12 @@ saveRDS(vcfs, file = "vcfs.rds")
 # --- prepare cosmic signatures
 sig_cosmic.v2 <- read.table('cosmic_sig_v2.txt', header = T)
 mut.type <- sig_cosmic.v2$Type
-sig_cosmic.v2 <- t(sig_cosmic.v2[,-1])
+sig_cosmic.v2 <- as.data.frame(t(sig_cosmic.v2[,-1]))
 colnames(sig_cosmic.v2) <- mut.type
 saveRDS(sig_cosmic.v2, file = "cosmic_sig_v2.rds")
 
 sig_cosmic.v3 <- read.table('cosmic_sig_v3.txt', header = T)
 mut.type <- sig_cosmic.v3$Type
-sig_cosmic.v3 <- t(sig_cosmic.v3[,-1])
+sig_cosmic.v3 <- as.data.frame(t(sig_cosmic.v3[,-1]))
 colnames(sig_cosmic.v3) <- mut.type
 saveRDS(sig_cosmic.v3, file = "cosmic_sig_v3.rds")
