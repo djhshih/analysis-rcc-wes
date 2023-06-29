@@ -31,5 +31,9 @@ expo.v3 <- t(res.v3@exposures)
 rownames(expo.v3) <- res.v3@sampleId[,1]
 colnames(expo.v3) <- res.v3@signatureId[,1]
 
+# normalization
+expo.v2 <- expo.v2/rowSums(expo.v2)
+expo.v3 <- expo.v3/rowSums(expo.v3)
+
 saveRDS(expo.v2, file = "sigs_mutsignatures_v2.rds")
 saveRDS(expo.v3, file = "sigs_mutsignatures_v3.rds")
