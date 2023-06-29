@@ -26,8 +26,6 @@ samples.selected <- names(which(table(vcfs$sample) >= 50))
 
 vcfs <- subset(vcfs, sample %in% samples.selected)
 
-saveRDS(vcfs, file = "vcfs.rds")
-
 # --- count mutation type
 library(deconstructSigs)
 mut.count <- mut.to.sigs.input(
