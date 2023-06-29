@@ -12,7 +12,7 @@ options(mc.cores=8);
 samples <- rownames(mut.count)
 
 # with cosmic signature v2
-sigs.decon.v2 <- do.call(rbind, mclapply(samples, function(s) {
+sigs_decon.v2 <- do.call(rbind, mclapply(samples, function(s) {
   whichSignatures(
     tumor.ref = mut.count,
     signatures.ref = sig_cosmic.v2,
@@ -22,7 +22,7 @@ sigs.decon.v2 <- do.call(rbind, mclapply(samples, function(s) {
 }))
 
 # with cosmic signature v3
-sigs.decon.v3 <- do.call(rbind, mclapply(samples, function(s) {
+sigs_decon.v3 <- do.call(rbind, mclapply(samples, function(s) {
   whichSignatures(
     tumor.ref = mut.count,
     signatures.ref = sig_cosmic.v3,
@@ -31,5 +31,13 @@ sigs.decon.v3 <- do.call(rbind, mclapply(samples, function(s) {
   )$weights
 }))
 
-saveRDS(sigs.decon.v2, file = "sigs_decon_v2.rds")
-saveRDS(sigs.decon.v3, file = "sigs_decon_v3.rds")
+# convert to matrix
+sigs_decon.v2 <- as.matrix(sigs_decon.v2)
+sigs_decon.v3 <- as.matrix(sigs_decon.v3)
+
+# normalization
+sigs_decon.v2 <- sigs_decon.v2/rowSums(sigs_decon.v2)
+sigs_decon.v3 <- sigs_decon.v3/rowSums(sigs_decon.v3)
+
+saveRDS(sigs_decon.v2, file = "sigs_decon_v2.rds")
+saveRDS(sigs_decon.v3, file = "sigs_decon_v3.rds")
