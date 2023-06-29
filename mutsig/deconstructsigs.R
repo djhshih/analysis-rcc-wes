@@ -3,6 +3,8 @@ library(BSgenome.Hsapiens.UCSC.hg38)
 library(parallel)
 
 vcfs <- readRDS("vcfs.rds")
+sig_cosmic.v2 <- readRDS("cosmic_sig_v2.rds")
+sig_cosmic.v3 <- readRDS("cosmic_sig_v3.rds")
 
 # convert to deconstructSigs input
 sigs.input <- mut.to.sigs.input(
@@ -12,15 +14,27 @@ sigs.input <- mut.to.sigs.input(
 )
 
 options(mc.cores=8);
-# Determine the signatures contributing each sample
+# determine the signatures contributing each sample 
 vcfs.sample <- unique(vcfs$sample)
-sigs.decon <- do.call(rbind, mclapply(vcfs.sample, function(s) {
+
+# with cosmic signature v2
+sigs.decon.v2 <- do.call(rbind, mclapply(vcfs.sample, function(s) {
   whichSignatures(
     tumor.ref = sigs.input,
-    signatures.ref = signatures.cosmic,
+    signatures.ref = sig_cosmic.v2,
     sample.id = s,
     contexts.needed = T
   )$weights
 }))
 
-saveRDS(sigs.decon, file = "sigs_decon.rds")
+# with cosmic signature v3
+sigs.decon.v3 <- do.call(rbind, mclapply(vcfs.sample, function(s) {
+  whichSignatures(
+    tumor.ref = sigs.input,
+    signatures.ref = sig_cosmic.v3,
+    sample.id = s,
+    contexts.needed = T
+  )$weights
+}))
+
+save(sigs.decon.v2,sigs.decon.v3, file = "sigs_decon.RData")
