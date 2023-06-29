@@ -31,4 +31,5 @@ sigs.decon.v3 <- do.call(rbind, mclapply(samples, function(s) {
   )$weights
 }))
 
-save(sigs.decon.v2,sigs.decon.v3, file = "sigs_decon.RData")
+saveRDS(sigs.decon.v2, file = "sigs_decon_v2.rds")
+saveRDS(sigs.decon.v3, file = "sigs_decon_v3.rds")
