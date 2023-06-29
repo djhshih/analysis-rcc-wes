@@ -28,6 +28,16 @@ vcfs <- subset(vcfs, sample %in% samples.selected)
 
 saveRDS(vcfs, file = "vcfs.rds")
 
+# --- count mutation type
+library(deconstructSigs)
+mut.count <- mut.to.sigs.input(
+  vcfs,
+  sample.id = "sample",
+  bsg = BSgenome.Hsapiens.UCSC.hg38
+)
+
+saveRDS(mut.count, file = "mut_count.rds")
+
 # --- prepare cosmic signatures
 sig_cosmic.v2 <- read.table('cosmic_sig_v2.txt', header = T)
 mut.type <- sig_cosmic.v2$Type
