@@ -4,10 +4,10 @@ sigs_mutsig.v2 <- readRDS("sigs_mutsignatures_v2.rds")
 sigs_mutsig.v3 <- readRDS("sigs_mutsignatures_v3.rds")
 mut.count <- readRDS("mut_count.rds")
 
-#' run_compare
-#' @param sig_mat.1, matrix of samples by signatures 
-#' @param sig_mat.2, matrix of samples by signatures
-#' note: sig_mat.1 and sig_mat.2 should have same-ordered samples and signatures.
+#" run_compare
+#" @param sig_mat.1, matrix of samples by signatures 
+#" @param sig_mat.2, matrix of samples by signatures
+#" note: sig_mat.1 and sig_mat.2 should have same-ordered samples and signatures.
 run_comparison <- function(sig_mat.1, sig_mat.2, mut.count, fpath){
   
   # measure the difference between two results and visualize directly
@@ -20,10 +20,10 @@ run_comparison <- function(sig_mat.1, sig_mat.2, mut.count, fpath){
   sig_diff(sig_mat.1, sig_mat.2, fpath)
 }
 
-#' getJSD
-#' @description calculate the Jensen–Shannon divergence value for each sample.
-#' the lower JSD value indicates 
-#' the more similar signature exposures produced by two methods. 
+#" getJSD
+#" @description calculate the Jensen–Shannon divergence value for each sample.
+#" the lower JSD value indicates 
+#" the more similar signature exposures produced by two methods. 
 getJSD <- function(sig_mat.1, sig_mat.2){
 
   library(philentropy)
@@ -37,13 +37,13 @@ getJSD <- function(sig_mat.1, sig_mat.2){
   return(jsd)
 }
 
-#' sigs_compare 
-#' @description compare signature results of two approaches.
-#' @return two PDF files,
-#' one is Jensen-Shannon divergence measurement distribution among samples,
-#' where lower the value corresponds to more similar results of two approaches; 
-#' the other is the specific difference in signature exposures 
-#' between two approaches.
+#" sigs_compare 
+#" @description compare signature results of two approaches.
+#" @return two PDF files,
+#" one is Jensen-Shannon divergence measurement distribution among samples,
+#" where lower the value corresponds to more similar results of two approaches; 
+#" the other is the specific difference in signature exposures 
+#" between two approaches.
 sigs_compare <- function(sig_mat.1, sig_mat.2, fpath){
   library(ggplot2)
   library(ggpubr)
@@ -98,8 +98,8 @@ sigs_compare <- function(sig_mat.1, sig_mat.2, fpath){
     scale_x_continuous(breaks = unique(df.1$x), 
                        labels = samples_order) + 
     geom_vline(aes(xintercept=cutpoint),
-               color='gray40',
-               linetype='dashed')+
+               color="gray40",
+               linetype="dashed")+
     labs(x = "Sample", y = "Exposure") + 
     ggtitle("deconstructSigs")
   
@@ -119,20 +119,20 @@ sigs_compare <- function(sig_mat.1, sig_mat.2, fpath){
     scale_x_continuous(breaks = unique(df.2$x), 
                        labels = samples_order) + 
     geom_vline(aes(xintercept=cutpoint),
-               color='gray40',
-               linetype='dashed')+
+               color="gray40",
+               linetype="dashed")+
     labs(x = "Sample", y = "Exposure") + 
     ggtitle("mutSignatures")
   
   p.compare <- ggarrange(p2.1, p2.2, ncol = 1)
   
-  pdf(paste0(fpath,'sigs-exposure.pdf'), width = 10, height = 8)
+  pdf(paste0(fpath,"sigs-exposure.pdf"), width = 10, height = 8)
   print(p.compare)
   dev.off()
 }
 
-#' mb_impact
-#' @description analyze the possible impact of mutation burden.
+#" mb_impact
+#" @description analyze the possible impact of mutation burden.
 mb_impact <- function(sig_mat.1, sig_mat.2, mut.count, fpath){
   
   jsd <- getJSD(sig_mat.1, sig_mat.2)
@@ -147,15 +147,15 @@ mb_impact <- function(sig_mat.1, sig_mat.2, mut.count, fpath){
   
   mylabel <- data.frame(
     x = 0.3, y = 1500, label = paste0(
-      paste0('p = ',round(cor_res$p.value,3)),'\n',
-      paste0('cor = ',round(cor_res$estimate,3))))
+      paste0("p = ",round(cor_res$p.value,3)),"\n",
+      paste0("cor = ",round(cor_res$estimate,3))))
   
   p <- ggplot(df, aes(x = jsd, y = num_mut)) +
     geom_point() +
     scale_y_log10() + 
     theme_bw() +
     geom_smooth() +
-    labs(x = 'JSD', y = 'Mutation burden') +
+    labs(x = "JSD", y = "Mutation burden") +
     geom_text(aes(x = x, y = y,label = label), mylabel)
   
   pdf(paste0(fpath, "mb_impact.pdf"))
@@ -164,8 +164,8 @@ mb_impact <- function(sig_mat.1, sig_mat.2, mut.count, fpath){
   
 }
 
-#' sig_diff
-#' @description examine the difference for individual signatures between approaches  
+#" sig_diff
+#" @description examine the difference for individual signatures between approaches  
 sig_diff <- function(sig_mat.1, sig_mat.2, fpath){
   
   sigs_all <- colnames(sig_mat.1)
@@ -182,8 +182,8 @@ sig_diff <- function(sig_mat.1, sig_mat.2, fpath){
                 "greater")$p.value
   })
   
-  qval.less <- p.adjust(pval.less, 'BH')
-  qval.greater <- p.adjust(pval.greater, 'BH')
+  qval.less <- p.adjust(pval.less, "BH")
+  qval.greater <- p.adjust(pval.greater, "BH")
   
   # signatures showing significantly different exposures 
   # estimated by two approaches 
@@ -197,8 +197,8 @@ sig_diff <- function(sig_mat.1, sig_mat.2, fpath){
         expo = c(sig_mat.1[,this.sig],
                  sig_mat.2[,this.sig]),
         sigs = this.sig,
-        method = rep(c('deconstructSigs',
-                       'mutSignatures'),
+        method = rep(c("deconstructSigs",
+                       "mutSignatures"),
                      each = nrow(sig_mat.1))
       )
     }))
@@ -208,14 +208,14 @@ sig_diff <- function(sig_mat.1, sig_mat.2, fpath){
     levels = unique(df.less$sigs))
   
   p.less <- ggboxplot(
-    df.less, x = 'method', y = 'expo', fill = 'method') +
-    facet_wrap(~sigs, scale='free') + 
+    df.less, x = "method", y = "expo", fill = "method") +
+    facet_wrap(~sigs, scale="free") + 
     stat_compare_means(aes(
       label = paste0("p = ", ..p.format..)),
       vjust=1) +
     theme(axis.text.x = element_blank(),
           axis.ticks.x = element_blank()) +
-    labs(x = 'Method', y = 'Exposure')
+    labs(x = "Method", y = "Exposure")
   
   #
   df.greater <- do.call(
@@ -224,8 +224,8 @@ sig_diff <- function(sig_mat.1, sig_mat.2, fpath){
         expo = c(sig_mat.1[,this.sig],
                  sig_mat.2[,this.sig]),
         sigs = this.sig,
-        method = rep(c('deconstructSigs',
-                       'mutSignatures'),
+        method = rep(c("deconstructSigs",
+                       "mutSignatures"),
                      each = nrow(sig_mat.1))
       )
     }))
@@ -235,14 +235,14 @@ sig_diff <- function(sig_mat.1, sig_mat.2, fpath){
     levels = unique(df.greater$sigs))
   
   p.greater <- ggboxplot(
-    df.greater, x = 'method', y = 'expo', fill = 'method') +
-    facet_wrap(~sigs, scale='free') + 
+    df.greater, x = "method", y = "expo", fill = "method") +
+    facet_wrap(~sigs, scale="free") + 
     stat_compare_means(aes(
       label = paste0("p = ", ..p.format..)),
       vjust=1) +
     theme(axis.text.x = element_blank(),
           axis.ticks.x = element_blank()) +
-    labs(x = 'Method', y = 'Exposure')
+    labs(x = "Method", y = "Exposure")
   
   pdf(paste0(fpath, "sigs_less.pdf"), width = 15)
   print(p.less)
@@ -255,7 +255,7 @@ sig_diff <- function(sig_mat.1, sig_mat.2, fpath){
   
 ############
 # compare results with cosmic v2
-outpath1 <- paste0(getwd(), '/approach_compare_v2/')
+outpath1 <- paste0(getwd(), "/approach_compare_v2/")
 if(!dir.exists(outpath1))
   dir.create(outpath1)
 
@@ -265,7 +265,7 @@ run_comparison(sigs_decon.v2,
                outpath1)
 
 # compare results with cosmic v3
-outpath2 <- paste0(getwd(), '/approach_compare_v3/')
+outpath2 <- paste0(getwd(), "/approach_compare_v3/")
 if(!dir.exists(outpath2))
   dir.create(outpath2)
 
