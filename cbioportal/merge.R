@@ -1,46 +1,6 @@
 library(io)
 library(tidyverse)
 
-out.fn <- filename("data", path="msk_all_2021", date=NA);
-
-access <- qread("msk_access_2021/data_clinical_sample.txt", type="tsv");
-access$TUMOR_PURITY[access$TUMOR_PURITY %in% c("", "default")] <- NA;
-access$TUMOR_PURITY <- as.numeric(access$TUMOR_PURITY);
-
-impact <- qread("msk_impact_2017/data_clinical_sample.txt", type="tsv",
-	comment="", skip=4
-);
-impact$SPECIMEN_TYPE[impact$SPECIMEN_TYPE == "#N/A"] <- NA;
-
-met <- qread("msk_met_2021/data_clinical_sample.txt", type="tsv");
-
-samples.access <- unique(access$SAMPLE_ID);
-samples.impact <- unique(impact$SAMPLE_ID);
-samples.met <- unique(met$SAMPLE_ID);
-
-length(samples.access)
-
-length(samples.impact)
-length(samples.met)
-
-length(setdiff(samples.met, samples.impact))
-length(setdiff(samples.access, samples.impact))
-
-samples.common <- intersect(intersect(samples.access, samples.impact), samples.met);
-
-fields <- c("SAMPLE_ID", "CANCER_TYPE", "SAMPLE_TYPE");
-idx.access <- match(samples.common, access$SAMPLE_ID);
-idx.impact <- match(samples.common, impact$SAMPLE_ID);
-idx.met <- match(samples.common, met$SAMPLE_ID);
-
-# ensure that the duplicated samples are the same across tudies
-
-access$CANCER_TYPE[idx.access] == impact$CANCER_TYPE[idx.impact]
-access$CANCER_TYPE[idx.access] == met$CANCER_TYPE[idx.met]
-
-access$SAMPLE_TYPE[idx.access] == impact$SAMPLE_TYPE[idx.impact]
-access$SAMPLE_TYPE[idx.access] == met$SAMPLE_TYPE[idx.met]
-
 coalesce_join <- function(
     x, y, by = NULL, suffix = c(".x", ".y"), join = dplyr::full_join, ...
 ) {
@@ -70,6 +30,104 @@ coalesce_join <- function(
   return(joined)
 }
 
+# ---
+
+out.fn <- filename("data", path="msk_all_2021", date=NA);
+
+pt.access <- qread("msk_access_2021/data_clinical_patient.txt", type="tsv");
+colnames(pt.access) <- tolower(colnames(pt.access));
+pt.access$study <- "msk_access_2021";
+
+pt.impact <- qread("msk_impact_2017/data_clinical_patient.txt", type="tsv");
+colnames(pt.impact) <- tolower(colnames(pt.impact));
+pt.impact$study <- "msk_impact_2017";
+
+pt.met <- qread("msk_met_2021/data_clinical_patient.txt", type="tsv");
+colnames(pt.met) <- tolower(colnames(pt.met));
+pt.met$study <- "msk_met_2021";
+
+pt.msk <- reduce(list(pt.met, pt.access, pt.impact), coalesce_join, by="patient_id");
+
+table(pt.msk$sex, useNA="always")
+pt.msk$sex[pt.msk$sex == ""] <- NA;
+
+table(pt.msk$race, useNA="always")
+pt.msk$race <- str_to_title(pt.msk$race);
+pt.msk$race[pt.msk$race %in% c("", "No Value Entered", "Pt Refused To Answer", "Unknown")] <- NA;
+table(pt.msk$race, useNA="always")
+prop.table(table(pt.msk$race, useNA="always"))
+
+table(pt.msk$smoking_history, useNA="always")
+pt.msk$smoking_history[pt.msk$smoking_history %in% c("", "Unknown")] <- NA;
+table(pt.msk$smoking_history, useNA="always")
+
+qwrite(pt.msk, insert(out.fn, c("clinical", "patient"), ext="tsv"));
+
+# ---
+
+access <- qread("msk_access_2021/data_clinical_sample.txt", type="tsv");
+access$TUMOR_PURITY[access$TUMOR_PURITY %in% c("", "default")] <- NA;
+access$TUMOR_PURITY <- as.numeric(access$TUMOR_PURITY);
+access$study <- "msk_access_2021";
+
+impact <- qread("msk_impact_2017/data_clinical_sample.txt", type="tsv",
+	comment="", skip=4
+);
+impact$SPECIMEN_TYPE[impact$SPECIMEN_TYPE == "#N/A"] <- NA;
+impact$study <- "msk_impact_2017";
+
+met <- qread("msk_met_2021/data_clinical_sample.txt", type="tsv");
+met$study <- "msk_met_2021";
+
+samples.access <- unique(access$SAMPLE_ID);
+samples.impact <- unique(impact$SAMPLE_ID);
+samples.met <- unique(met$SAMPLE_ID);
+
+table(impact$METASTATIC_SITE)
+table(impact$METASTATIC_SITE == "Brain")
+table(access$METASTATIC_SITE)
+table(access$METASTATIC_SITE %in% c("Brain", "Cerebellum"))
+table(met$METASTATIC_SITE)
+table(met$METASTATIC_SITE == "CNS/Brain")
+
+standardize_cns_met <- function(x) {
+    x[x %in% c("Brain", "Cerebellum", "CNS/Brain")] <- "CNS";
+    x
+}
+
+# standardize metastatic site names for CNS metastases
+impact$METASTATIC_SITE <- standardize_cns_met(impact$METASTATIC_SITE);
+access$METASTATIC_SITE <- standardize_cns_met(access$METASTATIC_SITE);
+met$METASTATIC_SITE <- standardize_cns_met(met$METASTATIC_SITE);
+
+table(impact$METASTATIC_SITE == "CNS")
+table(access$METASTATIC_SITE == "CNS")
+table(met$METASTATIC_SITE == "CNS")
+
+length(samples.access)
+length(samples.impact)
+length(samples.met)
+
+
+length(setdiff(samples.met, samples.impact))
+length(setdiff(samples.access, samples.impact))
+
+samples.common <- intersect(intersect(samples.access, samples.impact), samples.met);
+length(samples.common)
+
+fields <- c("SAMPLE_ID", "CANCER_TYPE", "SAMPLE_TYPE");
+idx.access <- match(samples.common, access$SAMPLE_ID);
+idx.impact <- match(samples.common, impact$SAMPLE_ID);
+idx.met <- match(samples.common, met$SAMPLE_ID);
+
+# ensure that the duplicated samples are the same across tudies
+
+access$CANCER_TYPE[idx.access] == impact$CANCER_TYPE[idx.impact]
+access$CANCER_TYPE[idx.access] == met$CANCER_TYPE[idx.met]
+
+access$SAMPLE_TYPE[idx.access] == impact$SAMPLE_TYPE[idx.impact]
+access$SAMPLE_TYPE[idx.access] == met$SAMPLE_TYPE[idx.met]
+
 # coalescing on tumor purity on the original data failed because
 # tumor purity was parsed as a character previously due to the presence of non-numeric values
 
@@ -86,6 +144,14 @@ table(access$TUMOR_PURITY)
 msk <- reduce(list(met, access, impact), coalesce_join, by="SAMPLE_ID");
 # duplicated samples
 msk$SAMPLE_ID[which(duplicated(msk$SAMPLE_ID))]
+
+table(msk$METASTATIC_SITE == "CNS", msk$SAMPLE_TYPE == "Metastasis")
+
+table(!msk$METASTATIC_SITE == "CNS", msk$SAMPLE_TYPE == "Primary")
+
+table(msk$METASTATIC_SITE == "CNS", msk$CANCER_TYPE)
+
+colnames(msk) <- tolower(colnames(msk));
 
 qwrite(msk, insert(out.fn, c("clinical", "sample"), ext="tsv"));
 

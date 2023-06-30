@@ -35,17 +35,28 @@ seg.ref <- clean_seg(seg.ref);
 hist(seg$logr, breaks=600, xlim=c(-3, 3))
 hist(seg.ref$logr, breaks=600, xlim=c(-3, 3))
 
-options(mc.cores=8);
-fits <- cngpld::compare_segs(seg, seg.ref, genome=genome, cn.res=100);
+options(mc.cores=8)
+fits <- fits0 <- cngpld::compare_segs(seg, seg.ref, genome=genome, cn.res=100);
 
-# check for failures
-print(which(unlist(lapply(fits$del, function(x) ! is(x$model, "gpldiff")))));
+# remove failed chromosome arms
+rm_failed <- function(xs) {
+	idx <- which(unlist(lapply(xs, function(x) ! is(x$model, "gpldiff"))));
+	if (length(idx) > 0) {
+		message("failed: ", paste(names(xs)[idx], collapse=" "));
+		xs[-idx]
+	} else {
+		xs
+	}
+}
+
+fits$amp <- rm_failed(fits$amp);
+fits$del <- rm_failed(fits$del);
 
 # regions enriched in brain met
 regions.case <- summary(fits, genome=genome, lodds.cut=lodds.cut);
 regions.case.lenient <- summary(fits, genome=genome, lodds.cut=0);
 if (!is.null(regions.case)) {
-	regions.case.f <- filter(regions.case, end - start + 1 > 1e6, abs(ldiff) > 0.20, fdr < fdr.cut);
+	regions.case.f <- filter(regions.case, end - start + 1 > 0.9e6, abs(ldiff) > 0.20, fdr < fdr.cut);
 	print(regions.case.f)
 } else {
 	regions.case.f <- NULL;
@@ -154,11 +165,11 @@ revlog_trans <- function(base = exp(1)) {
 regions.all <- rbind(
 	data.frame(regions.case, group="case"),
 	data.frame(regions.case.lenient, group="case"),
-	#data.frame(regions.control, group="control"),
+	data.frame(regions.control, group="control"),
 	data.frame(regions.control.lenient, group="control")
 );
 regions.all$group <- factor(regions.all$group, levels=c("control", "case", "NS"));
-idx <- with(regions.all, end - start + 1 > 1e6 & abs(ldiff) > 0.20 & fdr < fdr.cut);
+idx <- with(regions.all, end - start + 1 > 0.9e6 & abs(ldiff) > 0.20 & fdr < fdr.cut);
 regions.all$keep <- 0.75;
 regions.all$keep[idx] <- 1.0;
 regions.all$group[!idx] <- "NS";
@@ -198,9 +209,9 @@ qdraw(
 		geom_hline(yintercept=fdr.cut, linetype=3, colour="grey60") +
 		scale_y_continuous(trans=revlog_trans(10), sec.axis = dup_axis(name=NULL)) +
 		scale_colour_manual(values=c(Del="#0073C2FF", Amp="firebrick3", NS="#333333FF")) +
-		xlim(-1, 1) +
+		xlim(-1.1, 1.1) +
 		xlab("latent difference") + ylab("false discovery rate") +
-		annotate("text", label=c("primary", "brain met"), x=c(-0.7, 0.7), y=0.3)
+		annotate("text", label=vplot.labs, x=c(-0.7, 0.7), y=0.3)
 	,
 	width = 6, height = 3, 
 	file = insert(pdf.fn, "volcano")

@@ -8,3 +8,6 @@ liftOver
 ggrepel
 ggplot2
 exact2x2
+deconstructSigs
+BSgenome.Hsapiens.UCSC.hg38
+mutSignatures

@@ -21,8 +21,8 @@ genesDb.fname <- "../../res/ucsc/hg38/refGene.db";
 
 input.fnames <- c(
 	case = "rcc-wes_cna.mtx",
-	control = "tcga-kirc_cna.mtx"
-	#control2 = "msk-all-2021-rcc-prim_cna.mtx"
+	control = "tcga-kirc_cna.mtx",
+	control2 = "msk-all-2021-rcc-ecmet_cna.mtx"
 );
 
 pheno.case.fname <- "../../annot/rcc-wes_sample-info_stage2.tsv";
@@ -49,22 +49,21 @@ X.case <- Xs$case[,
 ];
 
 stopifnot(rownames(X.case) == rownames(Xs$control));
-#stopifnot(rownames(X.case) == rownames(Xs$control2));
+stopifnot(rownames(X.case) == rownames(Xs$control2));
 
-#X <- cbind(X.case, Xs$control, Xs$control2);
-X <- cbind(X.case, Xs$control);
+X <- cbind(X.case, Xs$control, Xs$control2);
+#X <- cbind(X.case, Xs$control);
 # NB use of "-" gets converted to '.', which causes problems in
 # chrom_freq_tests
 pheno <- data.frame(
-	#sample_id = c(colnames(X.case), colnames(Xs$control), colnames(Xs$control2)),
-	sample_id = c(colnames(X.case), colnames(Xs$control)),
+	sample_id = c(colnames(X.case), colnames(Xs$control), colnames(Xs$control2)),
+	#sample_id = c(colnames(X.case), colnames(Xs$control)),
 	group = factor(c(
 			rep("RCC_BM", ncol(X.case)),
-			rep("TCGA_RCC_P", ncol(Xs$control))
-			#rep("MSK_RCC_P", ncol(Xs$control2))
+			rep("TCGA_RCC_P", ncol(Xs$control)),
+			rep("MSK_RCC_EM", ncol(Xs$control2))
 		),
-		#levels = c("RCC_BM", "TCGA_RCC_P", "MSK_RCC_P")
-		levels = c("RCC_BM", "TCGA_RCC_P")
+		levels = c("RCC_BM", "TCGA_RCC_P", "MSK_RCC_EM")
 	)
 );
 
@@ -150,7 +149,7 @@ counts <- lapply(cn.types,
 	}
 );
 
-contrast <- c(RCC_BM=1, TCGA_RCC_P=-1, MSK_RCC_P=-1);
+contrast <- c(RCC_BM=1, TCGA_RCC_P=-1, MSK_RCC_EM=-1);
 contrast <- contrast[groups];
 
 # competitive comparison
@@ -208,10 +207,9 @@ ns <- lapply(cn.types,
 	}
 );
 
-# non-competitive comparison
-enrich.nc.dfs <- lapply(names(cn.types),
-	function(event) {
 
+# non-competitive enrichment analysis of copy-number events
+noncompetitive_enrichment <- function(event, contrast) {
 		counts.ref <- rowSums(data.frame(counts[[event]][contrast < 0]));
 		counts.test <- rowSums(data.frame(counts[[event]][contrast > 0]));
 		ns.ref <- rowSums(data.frame(ns[[event]][contrast < 0]));
@@ -258,12 +256,32 @@ enrich.nc.dfs <- lapply(names(cn.types),
 		)
 
 		enrich.df
-	}
+}
+
+# non-competitive comparison
+enrich.nc.dfs <- lapply(names(cn.types),
+	noncompetitive_enrichment, contrast=contrast
 );
-
 enrich.nc.df <- Reduce(rbind, enrich.nc.dfs);
-
 enrich.nc.df[which(enrich.nc.df$q < 0.10), ]
 
 qwrite(enrich.nc.df, tag(output.fname, tag=c("diff", "nc"), ext="csv"));
+
+contrast.bm.vs.prim <- c(RCC_BM=1, TCGA_RCC_P=-1, MSK_RCC_EM=0);
+enrich.nc.bm.vs.prim.df <- Reduce(rbind, lapply(names(cn.types),
+	noncompetitive_enrichment, contrast=contrast.bm.vs.prim
+));
+enrich.nc.bm.vs.prim.df[which(enrich.nc.bm.vs.prim.df$q < 0.10), ]
+
+qwrite(enrich.nc.bm.vs.prim.df, tag(output.fname, tag=c("diff", "nc", "bm-vs-pr"), ext="csv"));
+
+contrast.bm.vs.em <- c(RCC_BM=1, TCGA_RCC_P=0, MSK_RCC_EM=-1);
+enrich.nc.bm.vs.em.df <- Reduce(rbind, lapply(names(cn.types),
+	noncompetitive_enrichment, contrast=contrast.bm.vs.em
+));
+enrich.nc.bm.vs.em.df[which(enrich.nc.bm.vs.em.df$q < 0.10), ]
+
+qwrite(enrich.nc.bm.vs.em.df, tag(output.fname, tag=c("diff", "nc", "bm-vs-em"), ext="csv"));
+
+# TODO draw dot plot of odds ratio and q value
 
