@@ -7,3 +7,4 @@ GenomicRanges
 liftOver
 ggrepel
 ggplot2
+exact2x2
