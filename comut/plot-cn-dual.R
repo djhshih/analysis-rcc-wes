@@ -10,9 +10,23 @@ cna <- qread("../cnv/cnvpan/rcc-wes_cna.mtx");
 
 out.fn <- filename("rcc-wes", tag=c("cna"), date=NA);
 
-features.gain <- c("8q", "1q");
-features.loss <- c("4q", "7q", "8p", "9p", "10q", "14q");
+# gain
+# pair-matched analysis: 1q, 7p, 7q, 8q
+# case-control analysis: 5p, 5q, 7q, 8q, 20q
+features.gain <- c("1q", "5p", "5q", "7p", "7q", "8q", "12q", "20q");
+
+# loss
+# pair-matched analysis: 14q, 4q, 10q
+# case-control analysis: 3p, 4q, 8p, 9p, 9q, 14q, 18q
+features.loss <- c("3p", "4q", "8p", "9p", "9q", "10q", "14q", "18q");
 features <- c(features.gain, features.loss);
+
+sort_chrom <- function(x) {
+	x[order(as.integer(sub("p|q", "", x)))]
+}
+
+features <- sort_chrom(features);
+
 
 patients <- unique(pheno0$patient_id);
 
@@ -150,13 +164,13 @@ ht <- oncoPrint(mats,
 			nfsindel_bmet = function(x, y, w, h) grid.rect(x, y-h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["nfsindel"], col = NA)),
 			disrupt_bmet = function(x, y, w, h) grid.rect(x, y-h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["disrupt"], col = NA))
 	),
-	row_order = NULL,
+	row_order = features,
 	heatmap_legend_param = list(
 		title = "Alterations",
 		at = c("missing_prim", "missense_prim", "nfsindel_prim", "disrupt_prim", "amp_prim", "del_prim",
 					                 "missense_bmet", "nfsindel_bmet", "disrupt_bmet", "amp_bmet", "del_bmet"),
 		labels = c("No sample", rep(
-			c("Missense mutation", "In-frame indel", "Nonsense/frameshift/splice", "High amplification", "Homozygous deletion"),
+			c("Missense mutation", "In-frame indel", "Nonsense/frameshift/splice", "Gain", "Loss"),
 		times=2)),
 		nrow = 2
 	),
@@ -169,8 +183,4 @@ ht <- oncoPrint(mats,
 pdf(file = tag(out.fn, c("comut", "prim-bm"), ext="pdf"), width=7, height=5);
 draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom");
 dev.off();
-
-# EMR_9:
-# prim has TP53 missense
-# bmet has TP53 missense (different location) AND frame-shift-del
 
