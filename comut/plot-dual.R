@@ -12,12 +12,8 @@ mut <- qread("../funcotator/rcc-wes_maf.pq");
 #out.fn <- filename("rcc-wes", tag=c("mut", "wmn"), date=NA);
 out.fn <- filename("rcc-wes", tag=c("maf"), date=NA);
 
-genes.tcga <- c("VHL", "PBRM1", "SETD2", "KDM5C", "BAP1", "PTEN", "MTOR", "TP53", "PIK3CA");
-genes.add <- NULL;
-#genes.add <- c("PLEC", "CSMD3", "CHD7", "ITPR2", "RYR1", "SF3B1");
-
-genes <- c(genes.tcga, genes.add);
-
+# load `genes` vector
+source("genes.R")
 
 mut.sel <- filter(mut, Hugo_Symbol %in% genes);
 mut.sel$gene <- factor(mut.sel$Hugo_Symbol, genes);
