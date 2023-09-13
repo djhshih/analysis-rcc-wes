@@ -6,12 +6,26 @@ library(circlize)
 
 pheno0 <- qread("../annot/rcc-wes_sample-info_stage2.tsv");
 
-cna <- qread("../cnv/cnvpan/rcc-wes_cna.mtx");
+cna0 <- qread("../cnv/cnvpan/rcc-wes_cna.mtx");
+
+fcna.d <- qread("rcc-wes_fcna.tsv");
+fcna <- t(fcna.d[match(colnames(cna), fcna.d$sample_id), -1]);
+fcna[is.na(fcna)] <- 0;
+colnames(fcna) <- colnames(cna);
+
+colnames(cna)[! colnames(cna) %in% fcna.d$sample_id]
+
+cna <- rbind(cna, fcna);
+
 
 out.fn <- filename("rcc-wes", tag=c("cna"), date=NA);
 
 # load `features`, `features.gain` and `features.loss` vectors
 source("chroms.R")
+
+features.fcna <- rownames(fcna);
+
+features <- c(features, features.fcna);
 
 patients <- unique(pheno0$patient_id);
 
