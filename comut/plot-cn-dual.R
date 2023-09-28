@@ -208,7 +208,7 @@ ht <- oncoPrint(mats,
 			disrupt_bmet = function(x, y, w, h) grid.rect(x, y-h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["disrupt"], col = NA))
 	),
 	row_order = features,
-	cluster_columns = hc,
+	column_order = patients.ordered,
 	heatmap_legend_param = list(
 		title = "Alterations",
 		at = c("missing_prim", "missense_prim", "nfsindel_prim", "disrupt_prim", "amp_prim", "del_prim",
