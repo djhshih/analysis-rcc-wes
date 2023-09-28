@@ -9,6 +9,9 @@ pheno0 <- qread("../annot/rcc-wes_sample-info_stage2.tsv");
 #mut <- qread("../funcotator/rcc-wes_mut_w-matched-normal.pq");
 mut <- qread("../funcotator/rcc-wes_maf.pq");
 
+hc <- qread("rcc-wes_cna_hclust.rds");
+patients.ordered <- qread("rcc-wes_cna_patient-order.vtr");
+
 #out.fn <- filename("rcc-wes", tag=c("mut", "wmn"), date=NA);
 out.fn <- filename("rcc-wes", tag=c("maf"), date=NA);
 
@@ -154,6 +157,7 @@ ht <- oncoPrint(mats,
 			disrupt_bmet = function(x, y, w, h) grid.rect(x, y-h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["disrupt"], col = NA))
 	),
 	row_order = NULL,
+	cluster_columns = hc,
 	heatmap_legend_param = list(
 		title = "Alterations",
 		at = c("missing_prim", "missense_prim", "nfsindel_prim", "disrupt_prim", "amp_prim", "del_prim",

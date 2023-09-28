@@ -11,3 +11,4 @@ exact2x2
 deconstructSigs
 BSgenome.Hsapiens.UCSC.hg38
 mutSignatures
+seriation

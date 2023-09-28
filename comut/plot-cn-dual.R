@@ -3,10 +3,40 @@ library(dplyr)
 library(ComplexHeatmap)
 library(RColorBrewer)
 library(circlize)
+library(seriation)
+
+column_order <- function(counts) {
+	score_col <- function(x) {
+		score <- 0;
+		for (i in 1:length(x)) {
+			if (x[i]) {
+				score <- score + 2^(length(x) - i * 1/x[i]);
+			}
+		}
+		score
+	}
+
+	scores <- apply(counts, 2, score_col);
+	order(scores, decreasing=TRUE)
+}
+
+make_counts <- function(mats) {
+	all_type <- names(mats);
+	arr <- array(FALSE, dim = c(dim(mats[[1]]), length(all_type)),
+		dimnames = c(dimnames(mats[[1]]), list(all_type))
+	);
+	for (i in seq_along(all_type)) {
+		arr[, , i] <- mats[[i]];
+	}
+	counts <- apply(arr, c(1, 2), sum);
+	counts
+}
+
+
 
 pheno0 <- qread("../annot/rcc-wes_sample-info_stage2.tsv");
 
-cna0 <- qread("../cnv/cnvpan/rcc-wes_cna.mtx");
+cna <- qread("../cnv/cnvpan/rcc-wes_cna.mtx");
 
 fcna.d <- qread("rcc-wes_fcna.tsv");
 fcna <- t(fcna.d[match(colnames(cna), fcna.d$sample_id), -1]);
@@ -113,6 +143,20 @@ mats <- list(
 	del_bmet = del_bmet
 );
 
+# omit even types of missingness
+counts <- make_counts(mats[!grepl("missing_", names(mats))]);
+patients.ordered <-  colnames(mats[[1]])[column_order(counts)];
+
+qwrite(patients.ordered, insert(out.fn, c("patient-order"), ext="vtr"));
+
+mats.agg <- mats$amp_prim + mats$amp_bmet - mats$del_prim - mats$del_bmet;
+
+dist.mat <- dist(t(mats.agg), "euclidean");
+hc <- hclust(dist.mat, method="average");
+hc <- reorder(hc, dist.mat);
+
+qwrite(hc, insert(out.fn, c("hclust"), ext="rds"));
+
 col <- c(
 	background = "#EEEEEE",
 	missing = "#AAAAAA",
@@ -164,6 +208,7 @@ ht <- oncoPrint(mats,
 			disrupt_bmet = function(x, y, w, h) grid.rect(x, y-h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["disrupt"], col = NA))
 	),
 	row_order = features,
+	cluster_columns = hc,
 	heatmap_legend_param = list(
 		title = "Alterations",
 		at = c("missing_prim", "missense_prim", "nfsindel_prim", "disrupt_prim", "amp_prim", "del_prim",
