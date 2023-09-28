@@ -5,6 +5,7 @@ library(RColorBrewer)
 library(circlize)
 library(seriation)
 
+# order columns to show mutual exclusitivity
 column_order <- function(counts) {
 	score_col <- function(x) {
 		score <- 0;
@@ -20,7 +21,8 @@ column_order <- function(counts) {
 	order(scores, decreasing=TRUE)
 }
 
-make_counts <- function(mats) {
+# most: count only most frequent event type
+make_counts <- function(mats, most=FALSE) {
 	all_type <- names(mats);
 	arr <- array(FALSE, dim = c(dim(mats[[1]]), length(all_type)),
 		dimnames = c(dimnames(mats[[1]]), list(all_type))
@@ -28,7 +30,17 @@ make_counts <- function(mats) {
 	for (i in seq_along(all_type)) {
 		arr[, , i] <- mats[[i]];
 	}
-	counts <- apply(arr, c(1, 2), sum);
+	if (most) {
+		event.counts <- apply(arr, c(1, 3), sum);
+		# select only most common event
+		sel.idx <- apply(event.counts, 1, which.max);
+		counts <- matrix(0, nrow=nrow(arr), ncol=ncol(arr), dimnames=dimnames(arr)[1:2]);
+		for (i in seq_along(sel.idx)) {
+			counts[i, ] <- arr[i, , sel.idx[i]];
+		}
+	} else {
+		counts <- apply(arr, c(1, 2), sum);
+	}
 	counts
 }
 
@@ -137,17 +149,41 @@ rowSums(del_bmet)
 
 mats <- list(
 	missing_prim = missing_prim,
+	#missing_bmet = missing_bmet,
 	amp_prim = amp_prim,
 	del_prim = del_prim,
 	amp_bmet = amp_bmet,
 	del_bmet = del_bmet
 );
 
+miss.idx <- grepl("missing_", names(mats));
+mats.no.miss <- mats[!miss.idx];
+
 # omit even types of missingness
-counts <- make_counts(mats[!grepl("missing_", names(mats))]);
+counts <- make_counts(mats.no.miss);
+# order patients based to show mutual exclusitivity
 patients.ordered <-  colnames(mats[[1]])[column_order(counts)];
 
 qwrite(patients.ordered, insert(out.fn, c("patient-order"), ext="vtr"));
+
+# tabulate percentages
+counts.prim <- make_counts(mats.no.miss[grepl("_prim", names(mats.no.miss))], most=TRUE);
+counts.bmet <- make_counts(mats.no.miss[grepl("_bmet", names(mats.no.miss))], most=TRUE);
+counts.prim.miss <- rowSums(missing_prim);
+counts.bmet.miss <- rowSums(missing_bmet);
+
+N <- ncol(mats[[1]]);
+props.prim <- rowSums(counts.prim) / (N - counts.prim.miss);
+props.bmet <- rowSums(counts.bmet) / (N - counts.bmet.miss);
+
+props.d <- data.frame(
+	feature = features,
+	prop_prim = props.prim,
+	prop_bmet = props.bmet
+);
+
+qwrite(props.d, insert(out.fn, c("event-freq"), ext="tsv"));
+
 
 mats.agg <- mats$amp_prim + mats$amp_bmet - mats$del_prim - mats$del_bmet;
 
@@ -156,6 +192,7 @@ hc <- hclust(dist.mat, method="average");
 hc <- reorder(hc, dist.mat);
 
 qwrite(hc, insert(out.fn, c("hclust"), ext="rds"));
+
 
 col <- c(
 	background = "#EEEEEE",
