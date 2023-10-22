@@ -9,15 +9,14 @@ pheno0 <- qread("../annot/rcc-wes_sample-info_stage2.tsv");
 #mut <- qread("../funcotator/rcc-wes_mut_w-matched-normal.pq");
 mut <- qread("../funcotator/rcc-wes_maf.pq");
 
+hc <- qread("rcc-wes_cna_hclust.rds");
+patients.ordered <- qread("rcc-wes_cna_patient-order.vtr");
+
 #out.fn <- filename("rcc-wes", tag=c("mut", "wmn"), date=NA);
 out.fn <- filename("rcc-wes", tag=c("maf"), date=NA);
 
-genes.tcga <- c("VHL", "PBRM1", "SETD2", "KDM5C", "BAP1", "PTEN", "MTOR", "TP53", "PIK3CA");
-genes.add <- NULL;
-#genes.add <- c("PLEC", "CSMD3", "CHD7", "ITPR2", "RYR1", "SF3B1");
-
-genes <- c(genes.tcga, genes.add);
-
+# load `genes` vector
+source("genes.R")
 
 mut.sel <- filter(mut, Hugo_Symbol %in% genes);
 mut.sel$gene <- factor(mut.sel$Hugo_Symbol, genes);
@@ -158,6 +157,7 @@ ht <- oncoPrint(mats,
 			disrupt_bmet = function(x, y, w, h) grid.rect(x, y-h*h.s, w*0.8, h*h.f, gp = gpar(fill = col["disrupt"], col = NA))
 	),
 	row_order = NULL,
+	column_order = patients.ordered,
 	heatmap_legend_param = list(
 		title = "Alterations",
 		at = c("missing_prim", "missense_prim", "nfsindel_prim", "disrupt_prim", "amp_prim", "del_prim",

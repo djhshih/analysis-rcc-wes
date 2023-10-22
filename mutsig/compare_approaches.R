@@ -4,10 +4,10 @@ sigs_mutsig.v2 <- readRDS("sigs_mutsignatures_v2.rds")
 sigs_mutsig.v3 <- readRDS("sigs_mutsignatures_v3.rds")
 mut.count <- readRDS("mut_count.rds")
 
-#" run_compare
-#" @param sig_mat.1, matrix of samples by signatures 
-#" @param sig_mat.2, matrix of samples by signatures
-#" note: sig_mat.1 and sig_mat.2 should have same-ordered samples and signatures.
+#' run_compare
+#' @param sig_mat.1, matrix of samples by signatures 
+#' @param sig_mat.2, matrix of samples by signatures
+#' note: sig_mat.1 and sig_mat.2 should have same-ordered samples and signatures.
 run_comparison <- function(sig_mat.1, sig_mat.2, mut.count, fpath){
   
   # measure the difference between two results and visualize directly
@@ -20,10 +20,10 @@ run_comparison <- function(sig_mat.1, sig_mat.2, mut.count, fpath){
   sig_diff(sig_mat.1, sig_mat.2, fpath)
 }
 
-#" getJSD
-#" @description calculate the Jensen–Shannon divergence value for each sample.
-#" the lower JSD value indicates 
-#" the more similar signature exposures produced by two methods. 
+#' getJSD
+#' @description calculate the Jensen–Shannon divergence value for each sample.
+#' the lower JSD value indicates 
+#' the more similar signature exposures produced by two methods. 
 getJSD <- function(sig_mat.1, sig_mat.2){
 
   library(philentropy)
@@ -37,13 +37,13 @@ getJSD <- function(sig_mat.1, sig_mat.2){
   return(jsd)
 }
 
-#" sigs_compare 
-#" @description compare signature results of two approaches.
-#" @return two PDF files,
-#" one is Jensen-Shannon divergence measurement distribution among samples,
-#" where lower the value corresponds to more similar results of two approaches; 
-#" the other is the specific difference in signature exposures 
-#" between two approaches.
+#' sigs_compare 
+#' @description compare signature results of two approaches.
+#' @return two PDF files,
+#' one is Jensen-Shannon divergence measurement distribution among samples,
+#' where lower the value corresponds to more similar results of two approaches; 
+#' the other is the specific difference in signature exposures 
+#' between two approaches.
 sigs_compare <- function(sig_mat.1, sig_mat.2, fpath){
   library(ggplot2)
   library(ggpubr)
@@ -131,8 +131,8 @@ sigs_compare <- function(sig_mat.1, sig_mat.2, fpath){
   dev.off()
 }
 
-#" mb_impact
-#" @description analyze the possible impact of mutation burden.
+#' mb_impact
+#' @description analyze the possible impact of mutation burden.
 mb_impact <- function(sig_mat.1, sig_mat.2, mut.count, fpath){
   
   jsd <- getJSD(sig_mat.1, sig_mat.2)
@@ -164,8 +164,8 @@ mb_impact <- function(sig_mat.1, sig_mat.2, mut.count, fpath){
   
 }
 
-#" sig_diff
-#" @description examine the difference for individual signatures between approaches  
+#' sig_diff
+#' @description examine the difference for individual signatures between approaches  
 sig_diff <- function(sig_mat.1, sig_mat.2, fpath){
   
   sigs_all <- colnames(sig_mat.1)

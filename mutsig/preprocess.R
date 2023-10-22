@@ -28,23 +28,25 @@ vcfs <- subset(vcfs, sample %in% samples.selected)
 
 # --- count mutation type
 library(deconstructSigs)
+library(BSgenome.Hsapiens.UCSC.hg38)
+
 mut.count <- mut.to.sigs.input(
   vcfs,
   sample.id = "sample",
   bsg = BSgenome.Hsapiens.UCSC.hg38
 )
 
-saveRDS(mut.count, file = "mut_count.rds")
+qwrite(mut.count, "mut_count.rds")
 
 # --- prepare cosmic signatures
 sig_cosmic.v2 <- read.table('cosmic_sig_v2.txt', header = T)
 mut.type <- sig_cosmic.v2$Type
 sig_cosmic.v2 <- as.data.frame(t(sig_cosmic.v2[,-1]))
 colnames(sig_cosmic.v2) <- mut.type
-saveRDS(sig_cosmic.v2, file = "cosmic_sig_v2.rds")
+qwrite(sig_cosmic.v2, "cosmic_sig_v2.rds")
 
 sig_cosmic.v3 <- read.table('cosmic_sig_v3.txt', header = T)
 mut.type <- sig_cosmic.v3$Type
 sig_cosmic.v3 <- as.data.frame(t(sig_cosmic.v3[,-1]))
 colnames(sig_cosmic.v3) <- mut.type
-saveRDS(sig_cosmic.v3, file = "cosmic_sig_v3.rds")
+qwrite(sig_cosmic.v3, "cosmic_sig_v3.rds")

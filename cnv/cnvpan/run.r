@@ -63,7 +63,7 @@ pheno <- data.frame(
 			rep("TCGA_RCC_P", ncol(Xs$control)),
 			rep("MSK_RCC_EM", ncol(Xs$control2))
 		),
-		levels = c("RCC_BM", "TCGA_RCC_P", "MSK_RCC_EM")
+		levels = c("TCGA_RCC_P", "MSK_RCC_EM", "RCC_BM")
 	)
 );
 
@@ -132,10 +132,10 @@ cn.types <- list(loss = -1, gain = 1);
 # );
 # names(sig.events) <- names(cn.types);
 
-# get events that are significant in the case cohort
+# get events that are significant in the case cohort (last group)
 sig.events <- lapply(names(cn.types),
 	function(event) {
-		sig.eventss[[1]][[event]]
+		sig.eventss[[length(sig.eventss)]][[event]]
 	}
 );
 names(sig.events) <- names(cn.types);
