@@ -85,8 +85,10 @@ run_ascat_unmatched <- function(sample.id, ...) {
 
 }
 
-#run_ascat_unmatched("MDA_63_KT");
-#x <- qread("MDA_63_KT/MDA_63_KT.ascat.rds");
+# ---
+
+run_ascat_unmatched("HCTP_18_KT");
+#x <- qread("MDA_63_KT/HCTP_18_KT.ascat.rds");
 
 
 res <- with(pheno.f, mcmapply(run_ascat_unmatched, sample_id));
