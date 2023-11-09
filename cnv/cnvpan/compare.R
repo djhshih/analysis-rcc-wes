@@ -5,6 +5,10 @@ library(io)
 library(dplyr)
 library(exact2x2)  # mcnemar.exact
 
+library(reshape2)
+library(ggplot2)
+library(ggsci)
+
 # mid-p McNemar exact conditional test
 mcnemar_exact <- function(ct, b=NULL, c=NULL, alternative = "two.sided", ...) {
 	if (!is.null(ct)) {
@@ -26,6 +30,7 @@ cna <- qread("rcc-wes_cna.mtx");
 
 out.fn <- filename("rcc-wes", tag=c("cna", "paired-enrich"));
 tsv.fn <- insert(out.fn, ext="tsv");
+pdf.fn <- insert(out.fn, ext="pdf");
 
 features <- rownames(cna);
 
@@ -171,4 +176,53 @@ n.specific.loss <- sum(unlist(lapply(cts.loss, function(ct) ct[1, 2] + ct[2, 1])
 n.shared.loss / (n.specific.loss + n.shared.loss)
 
 # ---
+
+cts.gain[features.paired.gain]
+
+ct_to_vec <- function(ct) {
+	c(
+		bm = ct[1, 2],
+		"non-bm" = ct[2, 1],
+		shared = ct[2, 2]
+	)
+}
+
+
+plot_comparison <- function(cts, features, exclude) {
+	others <- colSums(do.call(rbind,
+		lapply(cts[! names(cts) %in% c(features, exclude)], ct_to_vec)
+	));
+	sig.mat <- do.call(rbind, lapply(cts[features], ct_to_vec));
+	sig.mat <- rbind(sig.mat, other=others);
+	sig.df <- melt(prop.table(sig.mat, 1), varnames=c("event", "set"));
+	ggplot(sig.df, aes(x = event, y = value, fill=set)) +
+		geom_col() + theme_bw()	+ scale_fill_jco() +
+		xlab("") + ylab("proportion") +
+		labs(fill=NULL) + 
+		theme(legend.position = "bottom")
+}
+
+chroms <- as.character(1:22);
+
+# remove 7p and 7q since 7 is already significant
+features.paired.gain.sel <- setdiff(features.paired.gain, c("7p", "7q"));
+
+qdraw(
+	plot_comparison(cts.gain, features.paired.gain.sel, exclude=chroms) +
+		ggtitle("gain")
+	,
+	width = 2, height = 4,
+	file = insert(pdf.fn, tag="gain")
+)
+
+# remove 14 since 14q is included; same for 10 and 4
+features.paired.loss.sel <- setdiff(features.paired.loss, c("14", "10", "4"));
+
+qdraw(
+	plot_comparison(cts.loss, features.paired.loss.sel, exclude=chroms) +
+		ggtitle("loss")
+	,
+	width = 2, height = 4,
+	file = insert(pdf.fn, tag="loss")
+)
 
