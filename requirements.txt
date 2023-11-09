@@ -12,3 +12,4 @@ deconstructSigs
 BSgenome.Hsapiens.UCSC.hg38
 mutSignatures
 seriation
+binom

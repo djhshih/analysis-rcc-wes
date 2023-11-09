@@ -4,6 +4,7 @@
 library(io)
 library(dplyr)
 library(exact2x2)  # mcnemar.exact
+library(binom)
 
 library(reshape2)
 library(ggplot2)
@@ -194,9 +195,30 @@ plot_comparison <- function(cts, features, exclude) {
 	));
 	sig.mat <- do.call(rbind, lapply(cts[features], ct_to_vec));
 	sig.mat <- rbind(sig.mat, other=others);
-	sig.df <- melt(prop.table(sig.mat, 1), varnames=c("event", "set"));
-	ggplot(sig.df, aes(x = event, y = value, fill=set)) +
-		geom_col() + theme_bw()	+ scale_fill_jco() +
+	names(dimnames(sig.mat)) <- c("event", "set");
+	total.mat <- matrix(rowSums(sig.mat), nrow=nrow(sig.mat), ncol=ncol(sig.mat),
+		dimnames=dimnames(sig.mat));
+
+	sig.df <- left_join(
+		melt(sig.mat, value.name = "count"),
+		melt(total.mat, value.name = "total"),
+		by = names(dimnames(sig.mat))
+	);
+	sig.df <- cbind(
+		sig.df,
+		with(sig.df, 
+			binom.confint(count, total,
+				method = "agresti-coull", conf.level = 0.8
+			)[, -(1:3)]
+		)
+	);
+	sig.df$lower <- pmax(sig.df$lower, 0);
+	sig.df$upper <- pmin(sig.df$upper, 1);
+
+	ggplot(sig.df, aes(x = event, y = mean, ymin = lower, ymax = upper, fill=set)) +
+		theme_bw()	+ scale_fill_manual(values=c("#E18727FF", "#FFDC91FF", "#777777")) +
+		geom_col(position="dodge") + 
+		geom_errorbar(width=0.3, position=position_dodge(width=0.9)) + 
 		xlab("") + ylab("proportion") +
 		labs(fill=NULL) + 
 		theme(legend.position = "bottom")
@@ -211,7 +233,7 @@ qdraw(
 	plot_comparison(cts.gain, features.paired.gain.sel, exclude=chroms) +
 		ggtitle("gain")
 	,
-	width = 2, height = 4,
+	width = 3, height = 4,
 	file = insert(pdf.fn, tag="gain")
 )
 
@@ -222,7 +244,7 @@ qdraw(
 	plot_comparison(cts.loss, features.paired.loss.sel, exclude=chroms) +
 		ggtitle("loss")
 	,
-	width = 2, height = 4,
+	width = 3, height = 4,
 	file = insert(pdf.fn, tag="loss")
 )
 
