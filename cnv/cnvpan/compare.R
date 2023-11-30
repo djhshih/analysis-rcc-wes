@@ -22,7 +22,7 @@ mcnemar_exact <- function(ct, b=NULL, c=NULL, alternative = "two.sided", ...) {
 			class = "htest"
 		)
 	} else {
-		binom.exact(b, b + c, p = 0.5, alternative = alternative, midp = TRUE, ...)
+		exactci::binom.exact(b, b + c, p = 0.5, alternative = alternative, midp = TRUE, ...)
 	}
 }
 
