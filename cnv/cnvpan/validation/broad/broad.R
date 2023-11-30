@@ -40,7 +40,11 @@ events.sig.all <- rbind(
 # only include events that are significant in both analyses
 events.sig <- group_by(events.sig.all, region, event) %>%
 	summarize(n = n()) %>% ungroup() %>%
-	filter(n > 1) %>% select(-n);
+	filter(n > 1) %>% select(-n) %>% 
+	arrange(
+		factor(event, levels=c("loss", "gain")),
+		as.integer(sub("p|q", "", region))
+	);
 
 
 event.control <- 13;
