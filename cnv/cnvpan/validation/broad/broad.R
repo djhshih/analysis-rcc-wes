@@ -46,14 +46,19 @@ events.sig <- group_by(events.sig.all, region, event) %>%
 		as.integer(sub("p|q", "", region))
 	);
 
-
-event.control <- 13;
-
+# add 8p loss
 events.sig <- rbind(
-	select(events[event.control, ], region, event) %>%
-		mutate(type = "control"),
-	mutate(events.sig, type = "significant")
+	events.sig,
+	c("8p", "loss")
 );
+
+# event.control <- 23;
+
+# events.sig <- rbind(
+# 	select(events[event.control, ], region, event) %>%
+# 		mutate(type = "control"),
+# 	mutate(events.sig, type = "significant")
+# );
 
 
 out.fn <- filename("broad-cna-freq", tag=c("msk-all"));
