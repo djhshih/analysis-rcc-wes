@@ -60,7 +60,7 @@ run_ascat_unmatched <- function(sample.id, ...) {
 	cr.fn <- sprintf("../counts/%s.denoisedCR.tsv", sample.id);
 	het.fn <- sprintf("../model/%s.hets.tsv", sample.id);
 
-	t.lr.fn <- tag(out.fn, ext=c("tumor-logr", "tsv"));
+	t.lr.fn <- tag(out.fn, ext=c("tumour-logr", "tsv"));
 	t.baf.fn <- tag(out.fn, ext=c("tumour-baf", "tsv"));
 
 	prepare_data(
@@ -74,7 +74,7 @@ run_ascat_unmatched <- function(sample.id, ...) {
 	bc$samples <- sample.id;
 	ascat.plotRawData(bc, img.dir=sample.id);
 	# most homozygous sites have already been removed
-	homozygous <- bc$Tumor_BAF > 0.8 | bc$Tumor_BAF < 0.2;
+	homozygous <- bc$Tumor_BAF > 1 | bc$Tumor_BAF < 0;
 	gg <- list(germlinegenotypes = homozygous, failedarrays = NULL);
 	bc <- ascat.aspcf(bc, ascat.gg=gg, out.dir=sample.id);
 	ascat.plotSegmentedData(bc, img.dir=sample.id);
@@ -87,7 +87,7 @@ run_ascat_unmatched <- function(sample.id, ...) {
 
 # ---
 
-run_ascat_unmatched("HCTP_18_KT");
+#run_ascat_unmatched("HCTP_18_KT");
 #x <- qread("MDA_63_KT/HCTP_18_KT.ascat.rds");
 
 

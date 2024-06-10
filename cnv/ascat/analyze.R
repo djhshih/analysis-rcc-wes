@@ -59,7 +59,7 @@ run_ascat <- function(sample.id, normal.id, ...) {
 	cr.fn <- sprintf("../counts/%s.denoisedCR.tsv", sample.id);
 	het.fn <- sprintf("../model/%s.hets.tsv", sample.id);
 
-	t.lr.fn <- tag(out.fn, ext=c("tumor-logr", "tsv"));
+	t.lr.fn <- tag(out.fn, ext=c("tumour-logr", "tsv"));
 	t.baf.fn <- tag(out.fn, ext=c("tumour-baf", "tsv"));
 
 	n.lr.fn <- tag(out.fn, ext=c("normal-logr", "tsv"));
