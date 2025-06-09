@@ -31,6 +31,7 @@ cna <- qread("rcc-wes_cna.mtx");
 
 out.fn <- filename("rcc-wes", tag=c("cna", "paired-enrich"));
 tsv.fn <- insert(out.fn, ext="tsv");
+rds.fn <- insert(out.fn, ext="rds");
 pdf.fn <- insert(out.fn, ext="pdf");
 
 features <- rownames(cna);
@@ -128,6 +129,7 @@ d.paired.gain[which(d.paired.gain$p < 0.05), ]
 features.paired.gain <- d.paired.gain$feature[which(d.paired.gain$q < 0.1)];
 cts.gain[features.paired.gain]
 
+qwrite(cts.gain, insert(rds.fn, c("gain", "contingency-tables")))
 qwrite(d.paired.gain, insert(tsv.fn, "gain"));
 
 # ---
@@ -152,6 +154,7 @@ d.paired.loss[which(d.paired.loss$p < 0.05), ]
 features.paired.loss <- d.paired.loss$feature[which(d.paired.loss$q < 0.1)];
 cts.loss[features.paired.loss]
 
+qwrite(cts.loss, insert(rds.fn, c("loss", "contingency-tables")))
 qwrite(d.paired.loss, insert(tsv.fn, "loss"));
 
 # ---
@@ -217,8 +220,9 @@ plot_comparison <- function(cts, features, exclude) {
 
 	ggplot(sig.df, aes(x = event, y = mean, ymin = lower, ymax = upper, fill=set)) +
 		theme_bw()	+ scale_fill_manual(values=c("#E18727FF", "#FFDC91FF", "#777777")) +
-		geom_col(position="dodge") + 
-		geom_errorbar(width=0.3, position=position_dodge(width=0.9)) + 
+		#geom_col(position="dodge") + 
+		geom_col() + 
+		#geom_errorbar(width=0.3, position=position_dodge(width=0.9)) + 
 		xlab("") + ylab("proportion") +
 		labs(fill=NULL) + 
 		theme(legend.position = "bottom")
