@@ -5,12 +5,12 @@ matched-pair analysis
 case-control analysis
 
 discovery
-- RCC brain met: MDA/EMR/HCTP (n = 72)
+- RCC brain met: MDA/EMR/HCTP (n = 59; n = 72 before QC)
 - RCC extracranial met: MSK RCC met (n = 137)
 - RCC primary: TCGA-KIRC (n = 432)
 
 validation (pan-cancer)
-- brain met: MSK met (n = 475)
-- extracranial met: MSK impact, MSK non-RCC met (n = 10089)
-- primary: MSK impact, MSK met, MSK access (n = 15530)
+- brain met: MSK met (n = 477)
+- extracranial met: MSK impact, MSK non-RCC met (n = 10189)
+- primary: MSK impact, MSK met, MSK access (n = 15669)
 
