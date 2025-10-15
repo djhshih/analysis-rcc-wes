@@ -10,7 +10,7 @@ out.fn <- filename("rcc-cna");
 pdf.fn <- insert(out.fn, ext="pdf");
 
 # MACNI summary table
-x <- qread("rcc-cna_macni_params.tsv");
+x <- qread("../macni/rcc-cna_macni_params.tsv");
 
 d <- left_join(x, pheno, by="sample_id") |>
 	mutate(
