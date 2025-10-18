@@ -34,6 +34,15 @@ cors <-c(
 cor.labs <- sprintf("r = %s", format(cors, digits=2));
 names(cor.labs) <- names(cors);
 
+cors.p <-c(
+	"without prior" = 
+		with(filter(ploidy, prior == "without prior"), cor.test(primary, brain_met, use="complete.obs")$p.value),
+	"with prior" =
+		with(filter(ploidy, prior == "with prior"), cor.test(primary, brain_met, use="complete.obs")$p.value)
+);
+
+
+
 cols <- pal_npg()(2);
 
 ploidy.plot <- mutate(ploidy,
