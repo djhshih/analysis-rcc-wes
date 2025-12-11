@@ -1,6 +1,7 @@
 # Whole exome sequencing analysis of brain metastases from renal cell carcinoma
 
 Authors: David J. H. Shih & Jonathan Tse
+
 License: GPLv3
 
 `annot`: Sample annotation files  
